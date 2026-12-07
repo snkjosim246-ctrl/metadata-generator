@@ -1288,7 +1288,8 @@ Custom rules: ${customInst || 'None'}.`;
         if (negTitleArr.length) {
           const escT = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
           const stripBanned = t => {
-            for (const b of negTitleArr) t = t.replace(new RegExp('\\b' + escT(b) + '\\b', 'gi'), ' ');
+            /* optional plural suffix: banning "animal" must also cut "animals" */
+            for (const b of negTitleArr) t = t.replace(new RegExp('\\b' + escT(b) + '(?:e?s)?\\b', 'gi'), ' ');
             return t.replace(/\s{2,}/g, ' ').replace(/^[\s,;:|–—-]+|[\s,;:|–—-]+$/g, '').trim();
           };
           finalTitle = stripBanned(finalTitle);
@@ -1308,8 +1309,24 @@ Custom rules: ${customInst || 'None'}.`;
         }
         cleanKws = [...new Set(cleanKws)].slice(0, targetTags);
 
+        /* The DESCRIPTION gets the same local enforcement as title/keywords:
+           it was previously shipped verbatim from the model, so a disobedient
+           response could write negated words straight into the exported
+           description (and from there into embedded EXIF/XMP). Banned words
+           and phrases (negative title words + negative keywords) are cut
+           with word boundaries, the text is re-tidied, and an emptied
+           description falls back to the cleaned title. */
+        let finalDesc = String(parsed.description || '').trim();
+        const descBanned = [...new Set([...negTitleArr, ...extraBanned])];
+        if (finalDesc && descBanned.length) {
+          const escD = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          for (const b of descBanned) finalDesc = finalDesc.replace(new RegExp('\\b' + escD(b) + '(?:e?s)?\\b', 'gi'), ' ');
+          finalDesc = finalDesc.replace(/\s+([,.;:!?])/g, '$1').replace(/([,;:])\s*([,;:])/g, '$2').replace(/\s{2,}/g, ' ').replace(/^[\s,;:|–—-]+|[\s,;:|–—-]+$/g, '').trim();
+          if (finalDesc) finalDesc = finalDesc.charAt(0).toUpperCase() + finalDesc.slice(1);
+        }
+
         item.title = finalTitle;
-        item.description = parsed.description || finalTitle;
+        item.description = finalDesc || finalTitle;
         item.keywords = cleanKws;
         item.prompt = parsed.prompt || finalTitle;
         item.qualityScore = parsed.qualityScore || 9;
