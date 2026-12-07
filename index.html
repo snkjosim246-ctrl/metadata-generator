@@ -512,6 +512,7 @@
               </button>
               <button id="pauseBtn" onclick="togglePauseBatch()" class="hidden px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-[11px] font-bold text-amber-300">Pause</button>
               <button id="stopBtn" onclick="stopBatch()" class="hidden px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-[11px] font-bold text-rose-300">Stop</button>
+              <button id="retryFailedBtn" onclick="retryFailed()" class="hidden px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[11px] font-bold text-black shadow-lg shadow-amber-600/25">↻ Retry failed (<span id="retryFailedCount">0</span>)</button>
               <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white">Export CSV</button>
               <button onclick="embedAllZip()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-[11px] font-bold text-white">Embed EXIF/XMP (ZIP)</button>
               <button onclick="downloadRenamedBundleZip()" class="px-3 py-1.5 rounded-lg bg-[#1e1e28] hover:bg-[#2a2a38] border border-[#323242] text-[11px] font-bold text-zinc-200">Files + CSV (ZIP)</button>
@@ -1025,7 +1026,9 @@
           qualityScore: null,
           rejectionRisk: '',
           category: '',
-          errorMsg: ''
+          errorMsg: '',
+          modelUsed: '',
+          usedFallback: false
         });
       }
 
@@ -1170,13 +1173,43 @@
         pending = [pending[0]];
       }
       if (!pending.length) { showToast('All files already processed.'); return; }
+      await executeBatch(pending);
+    }
 
+    /* Re-runs ONLY the files currently in error state — through the same
+       worker pool and the same model-fallback chain as a normal batch. */
+    async function retryFailed() {
+      if (STATE.isRunning) return;
+      if (!STATE.apiKeys.length) { showToast('API key is set once in Jasim Studio.'); return; }
+      const failed = STATE.files.filter(f => f.status === 'error');
+      if (!failed.length) { showToast('No failed files to retry.'); return; }
+      failed.forEach(f => { f.status = 'pending'; f.errorMsg = ''; });
+      updateCounters();
+      renderCards();
+      await executeBatch(failed);
+    }
+
+    function updateRetryFailedBtn() {
+      const btn = document.getElementById('retryFailedBtn');
+      if (!btn) return;
+      const errCount = STATE.files.filter(f => f.status === 'error').length;
+      const countEl = document.getElementById('retryFailedCount');
+      if (countEl) countEl.textContent = errCount;
+      btn.classList.toggle('hidden', !(errCount > 0 && !STATE.isRunning));
+    }
+
+    async function executeBatch(pending) {
       STATE.isRunning = true;
       STATE.isPaused = false;
       STATE.abortFlag = false;
+      document.getElementById('pauseBtn').textContent = 'Pause';
       document.getElementById('pauseBtn').classList.remove('hidden');
       document.getElementById('stopBtn').classList.remove('hidden');
       document.getElementById('progressBarBox').classList.remove('hidden');
+      const statusEl = document.getElementById('progressStatusText');
+      statusEl.textContent = 'Processing batch...';
+      statusEl.className = 'text-blue-400';
+      updateRetryFailedBtn();
 
       let idx = 0;
       const workerCount = Math.min(STATE.workers, pending.length);
@@ -1201,6 +1234,24 @@
       STATE.isRunning = false;
       document.getElementById('pauseBtn').classList.add('hidden');
       document.getElementById('stopBtn').classList.add('hidden');
+      updateCounters();
+      updateProgressUI();
+      renderCards();
+      /* The batch ALWAYS settles into a finished state. Before this, a file
+         that errored left the bar sitting on "Processing batch..." forever,
+         so the batch looked permanently stuck even after it had ended. */
+      const errCount = STATE.files.filter(f => f.status === 'error').length;
+      if (STATE.abortFlag) {
+        statusEl.textContent = 'Batch stopped — finished files keep their results.';
+        statusEl.className = 'text-amber-400';
+      } else if (errCount > 0) {
+        statusEl.textContent = `Batch finished — ${errCount} file${errCount === 1 ? '' : 's'} failed. Use "Retry failed" to try ${errCount === 1 ? 'it' : 'them'} again.`;
+        statusEl.className = 'text-rose-400';
+      } else {
+        statusEl.textContent = 'Batch complete ✓ — every file has its metadata.';
+        statusEl.className = 'text-emerald-400';
+      }
+      updateRetryFailedBtn();
       saveHistorySnapshot();
       if (STATE.files.some(f => f.status === 'done')) openExportChoiceModal();
       showToast('Batch metadata generation completed!');
@@ -1214,6 +1265,97 @@
     function stopBatch() {
       STATE.abortFlag = true;
       STATE.isPaused = false;
+    }
+
+    /* ---------- Model fallback chain ----------
+       A temporary Gemini overload (503 "high demand", 429, quota) used to be
+       the FINAL state of a file: one attempt, one error, empty card. Now a
+       transient failure is retried with backoff (2s, then 5s) and then the
+       request falls back through the tool's model list, ALWAYS ending at
+       gemini-3.1-flash-lite — the model Jasim's keys answer most reliably.
+       Only a non-transient error (bad key, invalid request) stops the chain,
+       and a model that does not exist is skipped without wasting retries. */
+    const MF_MODEL_LIST = ['gemini-3-flash-preview', 'gemini-3.1-pro-preview', 'gemini-2.5-flash'];
+    const MF_LAST_RESORT = 'gemini-3.1-flash-lite';
+    const mfSleep = ms => new Promise(r => setTimeout(r, ms));
+
+    function mfBuildModelChain(primary) {
+      const chain = [];
+      const push = m => { if (m && !chain.includes(m)) chain.push(m); };
+      push(primary);
+      MF_MODEL_LIST.forEach(push);
+      push(MF_LAST_RESORT);
+      return chain;
+    }
+
+    function mfClassifyError(status, message) {
+      const m = String(message || '').toLowerCase();
+      if (status === 404 || m.includes('not found') || m.includes('is not supported')) return 'nextmodel';
+      if (status === 0 || status === 429 || status === 500 || status === 502 || status === 503 ||
+          m.includes('high demand') || m.includes('overload') || m.includes('quota') ||
+          m.includes('rate limit') || m.includes('resource_exhausted') || m.includes('resource exhausted') ||
+          m.includes('temporarily') || m.includes('try again later') || m.includes('unavailable') ||
+          m.includes('timed out') || m.includes('timeout') || m.includes('failed to fetch')) return 'transient';
+      return 'fatal';
+    }
+
+    async function mfCallModel(model, apiKey, parts) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const doFetch = async (withThinking) => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 60000);
+        try {
+          const cfg = { responseMimeType: 'application/json', temperature: 0.3 };
+          if (withThinking) cfg.thinkingConfig = { thinkingBudget: 0 };
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts }], generationConfig: cfg }),
+            signal: ctrl.signal
+          });
+          const data = await res.json().catch(() => ({}));
+          return { res, data };
+        } catch (e) {
+          const er = new Error(e && e.name === 'AbortError' ? 'Request timed out' : (e.message || 'Network error'));
+          er.status = 0;
+          throw er;
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+      let { res, data } = await doFetch(true);
+      if (!res.ok && String(data.error?.message || '').toLowerCase().includes('thinking')) {
+        ({ res, data } = await doFetch(false));
+      }
+      if (!res.ok) {
+        const er = new Error(data.error?.message || 'API Error');
+        er.status = res.status;
+        throw er;
+      }
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return JSON.parse(rawText);
+    }
+
+    async function mfGenerateWithFallback(apiKey, parts) {
+      const primary = await resolveModelForKey(apiKey);
+      const chain = mfBuildModelChain(primary);
+      let lastErr = null;
+      for (const model of chain) {
+        const backoffs = [2000, 5000];
+        for (let attempt = 0; attempt <= backoffs.length; attempt++) {
+          try {
+            const parsed = await mfCallModel(model, apiKey, parts);
+            return { parsed, modelUsed: model, primaryModel: primary };
+          } catch (err) {
+            lastErr = err;
+            const kind = mfClassifyError(err.status, err.message);
+            if (kind === 'fatal') throw err;
+            if (kind === 'nextmodel') break;
+            if (attempt < backoffs.length) await mfSleep(backoffs[attempt]);
+          }
+        }
+      }
+      throw lastErr || new Error('All models failed');
     }
 
     async function processSingleItem(item) {
@@ -1246,32 +1388,11 @@ Custom rules: ${customInst || 'None'}.`;
       }
 
       try {
-        const activeModel = await resolveModelForKey(apiKey);
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.3, thinkingConfig: { thinkingBudget: 0 } }
-          })
-        });
-        let data = await res.json();
-        if (!res.ok && String(data.error?.message || '').toLowerCase().includes('thinking')) {
-          const retryRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
-            })
-          });
-          data = await retryRes.json();
-          if (!retryRes.ok) throw new Error(data.error?.message || 'API Error');
-        } else if (!res.ok) {
-          throw new Error(data.error?.message || 'API Error');
-        }
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(rawText);
+        const gen = await mfGenerateWithFallback(apiKey, parts);
+        const parsed = gen.parsed;
+        item.modelUsed = gen.modelUsed;
+        item.usedFallback = gen.modelUsed !== gen.primaryModel;
+        item.errorMsg = '';
 
         const prefix = document.getElementById('prefixInput').value.trim();
         const suffix = document.getElementById('suffixInput').value.trim();
@@ -1363,6 +1484,7 @@ Custom rules: ${customInst || 'None'}.`;
       document.getElementById('doneCountBadge').textContent = done;
       document.getElementById('pendingCountBadge').textContent = pend;
       document.getElementById('errorCountBadge').textContent = err;
+      updateRetryFailedBtn();
     }
 
     function updateProgressUI() {
@@ -1443,6 +1565,7 @@ Custom rules: ${customInst || 'None'}.`;
               <div class="flex items-center gap-2">
                 <span class="text-[11px] font-bold text-zinc-300 truncate max-w-[260px]">${item.origName}</span>
                 ${statusBadge}
+                ${item.status === 'done' && item.usedFallback ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 text-[10px] font-bold">made with fallback model ${escapeHtml(item.modelUsed || '')}</span>` : ''}
               </div>
               <span class="text-[10px] text-zinc-500 mono">${item.keywords.length} tags • ${item.title.length} chars</span>
             </div>
