@@ -207,27 +207,12 @@
         <span id="planBadgeText">PLAN: 50 CREDITS</span>
       </button>
 
-      <!-- Pricing Pill -->
-      <button id="pricingNavBtn" onclick="togglePricingView()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#16161d] border border-[#2a2a36] hover:border-amber-500/40 text-[10px] font-bold tracking-wider uppercase text-amber-300 transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7l3-7z"></path></svg>
-        <span>PRICING</span>
-      </button>
 
       <!-- Avatar -->
       <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-emerald-500 p-[1.5px]">
         <div class="w-full h-full rounded-full bg-[#121217] flex items-center justify-center text-[11px] font-extrabold text-white">JU</div>
       </div>
 
-      <!-- Developer Card -->
-      <div class="flex items-center gap-2 pl-2.5 pr-3 py-1 rounded-lg bg-[#14141a] border border-[#24242e]">
-        <div class="w-6 h-6 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-[10px] font-bold text-blue-400">
-          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
-        </div>
-        <div class="leading-tight">
-          <div class="text-[8px] font-bold tracking-widest text-zinc-500 uppercase">DEVELOPED BY</div>
-          <div class="text-[11px] font-bold text-zinc-200">Jasim Uddin</div>
-        </div>
-      </div>
     </div>
   </header>
 
@@ -267,7 +252,7 @@
           </button>
         </div>
 
-        <!-- AI API Key Configuration Card -->
+        <!-- API Key Status (key itself is set once in Jasim Studio) -->
         <div onclick="openModal('configModal')" class="p-3 rounded-xl bg-[#16161c] border border-[#24242e] hover:border-blue-500/50 flex items-center justify-between cursor-pointer transition">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/25 flex items-center justify-center text-blue-400">
@@ -275,13 +260,12 @@
             </div>
             <div>
               <div class="text-[11px] font-bold text-white flex items-center gap-1.5">
-                <span>Gemini API Keys</span>
+                <span>Gemini API Key</span>
                 <span id="keyStatusDot" class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
               </div>
-              <div id="keySummaryLabel" class="text-[10px] text-zinc-500">Add &amp; Manage API Keys</div>
+              <div id="keySummaryLabel" class="text-[10px] text-zinc-500">API key is set once in Jasim Studio.</div>
             </div>
           </div>
-          <div class="w-6 h-6 rounded-full bg-[#22222b] text-zinc-300 flex items-center justify-center text-sm font-bold">+</div>
         </div>
 
         <!-- TARGET PLATFORM -->
@@ -523,81 +507,6 @@
         <input type="file" id="fileInput" multiple accept="image/*,video/*,.svg,.eps,.ai" class="hidden" onchange="handleFilesSelected(this.files)">
       </div>
 
-      <!-- VIEW 2: CHOOSE YOUR POWER PLAN PRICING SCREEN -->
-      <div id="pricingView" class="hidden flex-1 flex flex-col items-center justify-center p-8">
-        <div class="w-full max-w-[960px]">
-          <button onclick="switchView('studio')" class="mb-6 flex items-center gap-2 text-[11px] font-bold tracking-wider uppercase text-zinc-400 hover:text-white">
-            <span>← BACK TO GENERATOR</span>
-          </button>
-
-          <div class="text-center mb-10">
-            <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-[10px] font-bold tracking-widest uppercase text-indigo-400 mb-3">• PREMIUM MEMBERSHIP</span>
-            <h1 class="text-4xl font-black text-white tracking-tight">Choose Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Power Plan</span></h1>
-            <p class="text-xs text-zinc-400 mt-2 max-w-md mx-auto">Unlock the full potential of MetaForge with unlimited 500-file generations, priority workers, and full commercial export.</p>
-          </div>
-
-          <div class="grid grid-cols-3 gap-6">
-            <!-- FREE TIER -->
-            <div class="p-6 rounded-2xl bg-[#111116] border border-[#22222c] flex flex-col justify-between">
-              <div>
-                <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-5">○</div>
-                <div class="text-[11px] font-bold tracking-wider text-zinc-400 uppercase">FREE TIER</div>
-                <div class="mt-2 flex items-baseline gap-1.5">
-                  <span class="text-4xl font-black text-white">৳0</span>
-                  <span class="text-[10px] font-bold text-zinc-500 uppercase">FOREVER</span>
-                </div>
-                <ul class="mt-6 space-y-3 text-xs text-zinc-300">
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 50 Daily Credits</li>
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Access to All Features</li>
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Community WhatsApp Support</li>
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Standard Queue Speed</li>
-                </ul>
-              </div>
-              <button onclick="switchView('studio')" class="mt-8 w-full py-2.5 rounded-xl bg-[#1c1c24] border border-[#2a2a36] text-[11px] font-bold uppercase tracking-wider text-zinc-300">CURRENT PLAN</button>
-            </div>
-
-            <!-- MONTHLY PRO -->
-            <div class="p-6 rounded-2xl bg-[#12121a] border-2 border-indigo-500/60 shadow-2xl shadow-indigo-600/15 relative flex flex-col justify-between">
-              <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-indigo-600 text-[9px] font-extrabold tracking-widest uppercase text-white">MOST POPULAR</div>
-              <div>
-                <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-5">⚡</div>
-                <div class="text-[11px] font-bold tracking-wider text-zinc-300 uppercase">MONTHLY PRO</div>
-                <div class="mt-2 flex items-baseline gap-1.5">
-                  <span class="text-4xl font-black text-white">৳50</span>
-                  <span class="text-[10px] font-bold text-zinc-400 uppercase">PER MONTH</span>
-                </div>
-                <ul class="mt-6 space-y-3 text-xs text-zinc-200">
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Unlimited Generations</li>
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 500-File Turbo Batch Mode</li>
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Premium Badge on Profile</li>
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 24/7 Priority Support</li>
-                </ul>
-              </div>
-              <button onclick="openModal('licenseModal')" class="mt-8 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold uppercase tracking-wider text-white shadow-lg shadow-indigo-600/30">UPGRADE NOW</button>
-            </div>
-
-            <!-- 6 MONTHS PRO -->
-            <div class="p-6 rounded-2xl bg-[#111116] border border-[#22222c] flex flex-col justify-between">
-              <div>
-                <div class="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-center text-purple-400 mb-5">☆</div>
-                <div class="text-[11px] font-bold tracking-wider text-zinc-400 uppercase">6 MONTHS PRO</div>
-                <div class="mt-2 flex items-baseline gap-1.5">
-                  <span class="text-4xl font-black text-white">৳250</span>
-                  <span class="text-[10px] font-bold text-zinc-500 uppercase">FOR 6 MONTHS</span>
-                </div>
-                <ul class="mt-6 space-y-3 text-xs text-zinc-300">
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Unlimited Generations</li>
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Access to All Features</li>
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Save ৳50 (Best Value)</li>
-                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> VIP WhatsApp Support</li>
-                </ul>
-              </div>
-              <button onclick="openModal('licenseModal')" class="mt-8 w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-[11px] font-bold uppercase tracking-wider text-black">GET 6 MONTHS</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
       <!-- FLOATING BOTTOM-RIGHT HISTORY PILL -->
       <button onclick="openHistoryDrawer()" class="fixed bottom-4 right-5 z-30 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#171720] hover:bg-[#1f1f2b] border border-[#2d2d3d] shadow-xl text-[11px] font-bold text-zinc-200 transition">
         <span class="w-4 h-4 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-[10px]">◷</span>
@@ -606,21 +515,15 @@
     </main>
   </div>
 
-  <!-- MODAL: GEMINI API KEY SETTINGS ONLY -->
+  <!-- MODAL: GENERATION SETTINGS (API key itself is set once in Jasim Studio) -->
   <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-lg rounded-2xl bg-[#131318] border border-[#282834] p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-white">Gemini API Key Configuration</h3>
+        <h3 class="text-sm font-extrabold text-white">Generation Settings</h3>
         <button onclick="closeModal('configModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
       </div>
 
-      <div>
-        <div class="flex items-center justify-between mb-1">
-          <label class="text-[10px] font-bold text-blue-400 uppercase">Google Gemini API Keys (Auto-Rotation Supported)</label>
-          <a href="https://aistudio.google.com/apikey" target="_blank" class="text-[10px] font-semibold text-sky-400 hover:underline">Get Free API Key ↗</a>
-        </div>
-        <textarea id="apiKeysInput" rows="4" placeholder="AIzaSy... (Paste 1 or multiple keys separated by comma or new line)" class="w-full bg-[#0a0a0d] border border-[#24242f] rounded-lg p-2.5 text-xs text-white mono focus:outline-none focus:border-blue-500"></textarea>
-      </div>
+      <p class="text-[11px] text-zinc-400">API key is set once in Jasim Studio.</p>
 
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -644,7 +547,7 @@
 
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('configModal')" class="px-4 py-2 rounded-lg bg-[#1d1d26] text-xs font-semibold text-zinc-300">Cancel</button>
-        <button onclick="saveConfig()" class="px-5 py-2 rounded-lg bg-[#1a6dff] hover:bg-blue-500 text-xs font-bold text-white">Save API Keys</button>
+        <button onclick="saveConfig()" class="px-5 py-2 rounded-lg bg-[#1a6dff] hover:bg-blue-500 text-xs font-bold text-white">Save Settings</button>
       </div>
     </div>
   </div>
@@ -818,7 +721,6 @@
       STATE.workers = savedWorkers;
       STATE.isPro = savedPro;
 
-      document.getElementById('apiKeysInput').value = savedKeys;
       document.getElementById('whatsappUrlInput').value = savedWa;
       document.getElementById('modelSelect').value = savedModel;
       document.getElementById('workerCountSelect').value = String(savedWorkers);
@@ -849,12 +751,6 @@
 
     function switchView(view) {
       document.getElementById('studioView').classList.toggle('hidden', view !== 'studio');
-      document.getElementById('pricingView').classList.toggle('hidden', view !== 'pricing');
-    }
-
-    function togglePricingView() {
-      const isPricingHidden = document.getElementById('pricingView').classList.contains('hidden');
-      switchView(isPricingHidden ? 'pricing' : 'studio');
     }
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
@@ -869,21 +765,19 @@
     }
 
     function saveConfig() {
-      const rawKeys = document.getElementById('apiKeysInput').value;
-      STATE.apiKeys = rawKeys.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
-      /* Keep the shared Studio key (see init) even after saving own keys. */
-      const sharedKey = (localStorage.getItem('vf_gemini_key') || localStorage.getItem('psd_studio_pro_gemini_key_v2') || '').trim();
-      if (sharedKey && STATE.apiKeys.indexOf(sharedKey) === -1) STATE.apiKeys.unshift(sharedKey);
+      /* API keys are set once in Jasim Studio (shared slots) — this dialog
+         only saves the model / worker settings now. STATE.apiKeys, loaded
+         at init from the shared slots + any previously saved own keys,
+         is left exactly as it was. */
       STATE.model = document.getElementById('modelSelect').value;
       STATE.workers = parseInt(document.getElementById('workerCountSelect').value, 10);
 
-      localStorage.setItem('mf_api_keys', rawKeys);
       localStorage.setItem('mf_model', STATE.model);
       localStorage.setItem('mf_workers', String(STATE.workers));
 
       updateConfigIndicators();
       closeModal('configModal');
-      showToast('Gemini API Keys saved!');
+      showToast('Settings saved!');
     }
 
     function saveWhatsappUrl() {
@@ -903,7 +797,7 @@
         label.textContent = `${STATE.apiKeys.length} API Key(s) • ${STATE.workers}x Worker`;
       } else {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
-        label.textContent = 'Add & Manage API Keys';
+        label.textContent = 'API key is set once in Jasim Studio.';
       }
       const href = STATE.whatsappUrl || 'https://chat.whatsapp.com/';
       document.getElementById('communityLinkBtn').href = href;
@@ -1144,8 +1038,7 @@
 
     async function startBatchGeneration() {
       if (!STATE.apiKeys.length) {
-        openModal('configModal');
-        showToast('Please add at least 1 Gemini API Key first.');
+        showToast('API key is set once in Jasim Studio.');
         return;
       }
       let pending = STATE.files.filter(f => f.status !== 'done');
@@ -1448,7 +1341,7 @@ Custom rules: ${customInst || 'None'}.`;
     }
 
     async function regenerateOne(id) {
-      if (!STATE.apiKeys.length) { openModal('configModal'); return; }
+      if (!STATE.apiKeys.length) { showToast('API key is set once in Jasim Studio.'); return; }
       const f = STATE.files.find(x => x.id === id);
       if (f) {
         await processSingleItem(f);
