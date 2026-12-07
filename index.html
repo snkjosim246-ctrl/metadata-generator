@@ -753,6 +753,23 @@
     };
 
     const BANNED_WORDS = ['nike','adidas','apple','iphone','disney','marvel','cocacola','pepsi','gucci','rolex','4k','8k','hd','uhd','vector','eps','royalty free','copyright'];
+    /* true when a phrase CONTAINS a banned entry — as a whole word inside a
+       longer phrase ("man smiling" contains "man") or as a multi-word
+       phrase ("royalty free"). Exact-equality filtering let both through. */
+    function mfBannedHit(phrase, bannedArr) {
+      const p = String(phrase || '').toLowerCase();
+      const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const toks = p.split(/[^a-z0-9]+/).filter(Boolean);
+      return bannedArr.some(b => {
+        if (!b) return false;
+        if (b.includes(' ')) return new RegExp('\\b' + esc(b) + '\\b').test(p);
+        return toks.includes(b);
+      });
+    }
+    function mfNegList(elId) {
+      const el = document.getElementById(elId);
+      return el ? el.value.split(',').map(w => w.trim().toLowerCase()).filter(Boolean) : [];
+    }
 
     function init() {
       const savedKeys = localStorage.getItem('mf_api_keys') || '';
@@ -886,7 +903,11 @@
           applied.push(`replaced "${repM[1]}" with "${repM[2]}" in ${scope}`);
         } else if (remM) {
           const re = new RegExp('\\b' + remM[1] + '\\b', 'gi');
-          done.forEach(item => touch(item, (s, kind) => kind === 'keyword' ? (re.test(s) ? '' : s) : tidy(String(s || '').replace(re, ''))));
+          /* a FRESH regex per keyword test: the shared /gi regex is stateful
+             (lastIndex), so after matching one keyword the next test started
+             mid-string and let phrases like "beach sunset" survive a
+             "remove beach" refine */
+          done.forEach(item => touch(item, (s, kind) => kind === 'keyword' ? (new RegExp('\\b' + remM[1] + '\\b', 'i').test(s) ? '' : s) : tidy(String(s || '').replace(re, ''))));
           applied.push(`removed "${remM[1]}" from ${scope}`);
         }
         if (/shorter title/.test(p)) {
@@ -895,8 +916,13 @@
         }
         if (addM && addM[1].trim()) {
           const kw = addM[1].trim();
-          done.forEach(item => { item.keywords = item.keywords || []; if (!item.keywords.some(k => k.toLowerCase() === kw) && item.keywords.length < 50) item.keywords.push(kw); });
-          applied.push(`keyword "${kw}" added`);
+          const bannedNow = [...BANNED_WORDS, ...mfNegList('negKeywords')];
+          if (mfBannedHit(kw, bannedNow)) {
+            showToast(`Refused: "${kw}" is in your negative keywords / banned list — it was not added.`);
+          } else {
+            done.forEach(item => { item.keywords = item.keywords || []; if (!item.keywords.some(k => k.toLowerCase() === kw) && item.keywords.length < 50) item.keywords.push(kw); });
+            applied.push(`keyword "${kw}" added`);
+          }
         }
         if (applied.length) { renderCards(); showToast('Refined — changed only: ' + applied.join('; ')); input.value = ''; }
         else showToast('Refine: nothing recognised. Try "remove word X", "shorter title", "add keyword Y" or "replace A with B".');
@@ -1253,13 +1279,32 @@ Custom rules: ${customInst || 'None'}.`;
         if (prefix) finalTitle = `${prefix} ${finalTitle}`;
         if (suffix) finalTitle = `${finalTitle} ${suffix}`;
 
+        /* The negative TITLE words are enforced LOCALLY on the final title:
+           they were previously only written into the model prompt, so a
+           disobedient model response shipped them verbatim. Banned words
+           are cut out (word-boundary, phrases included) and the title is
+           tidied; if nothing survives, the cleaned filename is used. */
+        const negTitleArr = negTitle.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
+        if (negTitleArr.length) {
+          const escT = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const stripBanned = t => {
+            for (const b of negTitleArr) t = t.replace(new RegExp('\\b' + escT(b) + '\\b', 'gi'), ' ');
+            return t.replace(/\s{2,}/g, ' ').replace(/^[\s,;:|–—-]+|[\s,;:|–—-]+$/g, '').trim();
+          };
+          finalTitle = stripBanned(finalTitle);
+          if (!finalTitle) finalTitle = stripBanned(item.origName.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ')) || 'Untitled Asset';
+        }
+
         const extraBanned = negKw.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
-        const allBanned = new Set([...BANNED_WORDS, ...extraBanned]);
+        const allBannedArr = [...new Set([...BANNED_WORDS, ...extraBanned])];
         let cleanKws = (parsed.keywords || [])
           .map(k => String(k).trim().toLowerCase())
-          .filter(k => k && !allBanned.has(k));
+          .filter(k => k && !mfBannedHit(k, allBannedArr));
         if (STATE.singleWord) {
           cleanKws = cleanKws.map(k => k.split(/\s+/)[0]).filter(Boolean);
+          /* the single-word split can RE-CREATE a banned word ("man
+             smiling" -> "man"), so the banned filter runs again after it */
+          cleanKws = cleanKws.filter(k => !mfBannedHit(k, allBannedArr));
         }
         cleanKws = [...new Set(cleanKws)].slice(0, targetTags);
 
