@@ -529,7 +529,16 @@
             </div>
           </div>
 
-          <!-- Results Cards List -->
+           <!-- UNLIMITED REFINE: local, applies ONLY the named change to the CURRENT results -->
+           <div class="rounded-xl border border-[#24242f] bg-[#101016] p-3 space-y-2">
+             <label class="block text-[10px] font-bold text-zinc-400 uppercase">Refine current results — changes only what you name</label>
+             <div class="flex gap-2">
+               <input id="refineInput" type="text" placeholder="e.g. remove word valley from the title · shorter title · add keyword drone shot · replace sunset with sunrise" class="flex-1 bg-[#0a0a0d] border border-[#24242f] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+               <button id="refineApplyBtn" onclick="metaRefine()" class="px-4 py-2 rounded-lg bg-[#20242c] hover:bg-[#2a2f38] text-[11px] font-bold text-white">✎ Refine</button>
+             </div>
+             <p class="text-[10px] text-zinc-500">Local refine — no AI call, no regeneration. It edits the results you already have and leaves everything you did not name (including your manual edits) untouched. It cannot invent new imagery or re-analyse a photo; for that, generate again.</p>
+           </div>
+           <!-- Results Cards List -->
           <div id="cardsContainer" class="space-y-3"></div>
 
           <!-- Pagination Footer -->
@@ -575,11 +584,19 @@
           </select>
         </div>
         <div>
+          <div>
+            <label class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">Custom Model ID (optional — any Gemini model)</label>
+            <input id="customModelInput" type="text" placeholder="e.g. gemini-2.5-pro — overrides the list above when filled" class="w-full bg-[#0a0a0d] border border-[#24242f] rounded-lg px-2.5 py-2 text-xs text-white">
+          </div>
           <label class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">Parallel Workers (500-Batch)</label>
           <select id="workerCountSelect" class="w-full bg-[#0a0a0d] border border-[#24242f] rounded-lg px-2.5 py-2 text-xs text-white">
             <option value="1">1x Safe (Free Tier)</option>
             <option value="2">2x Fast (Multi-Key)</option>
             <option value="3">3x Turbo (Pro)</option>
+              <option value="4">4x</option>
+              <option value="5">5x</option>
+              <option value="6">6x</option>
+              <option value="8">8x (watch API rate limits)</option>
           </select>
         </div>
       </div>
@@ -762,7 +779,7 @@
 
       document.getElementById('whatsappUrlInput').value = savedWa;
       document.getElementById('modelSelect').value = savedModel;
-      document.getElementById('workerCountSelect').value = String(savedWorkers);
+      document.getElementById('workerCountSelect').value = String(savedWorkers); if (savedModel && savedModel !== 'auto' && ![...document.getElementById('modelSelect').options].some(o => o.value === savedModel)) document.getElementById('customModelInput').value = savedModel;
 
       updateConfigIndicators();
       updatePlanUI();
@@ -808,7 +825,7 @@
          only saves the model / worker settings now. STATE.apiKeys, loaded
          at init from the shared slots + any previously saved own keys,
          is left exactly as it was. */
-      STATE.model = document.getElementById('modelSelect').value;
+      STATE.model = (document.getElementById('customModelInput').value.trim() || document.getElementById('modelSelect').value); // UNLIMITED: any typed model ID wins over the preset list
       STATE.workers = parseInt(document.getElementById('workerCountSelect').value, 10);
 
       localStorage.setItem('mf_model', STATE.model);
@@ -843,7 +860,49 @@
       document.getElementById('feedbackWhatsappBtn').href = href;
     }
 
-    function setProcessMode(mode) {
+          /* REFINE (local, deterministic): edits ONLY the named aspect of the
+         current generated results. Never regenerates, never re-calls the AI. */
+      function metaRefine() {
+        const input = document.getElementById('refineInput');
+        const raw = (input.value || '').trim();
+        if (!raw) { showToast('Type what to change in the Refine box first.'); return; }
+        const p = ' ' + raw.toLowerCase() + ' ';
+        const done = STATE.files.filter(f => f.title || (f.keywords && f.keywords.length));
+        if (!done.length) { showToast('Nothing to refine yet — generate metadata first.'); return; }
+        const applied = [];
+        const tidy = s => String(s || '').replace(/\s{2,}/g, ' ').replace(/\s+([,.])/g, '$1').trim();
+        const scope = /title/.test(p) ? 'title' : /keyword|tag/.test(p) ? 'keywords' : /description/.test(p) ? 'description' : 'all';
+        const touch = (item, fn) => {
+          if (scope === 'title' || scope === 'all') item.title = fn(item.title, 'title');
+          if (scope === 'description' || scope === 'all') item.description = fn(item.description, 'description');
+          if (scope === 'keywords' || scope === 'all') item.keywords = (item.keywords || []).map(k => fn(k, 'keyword')).filter(Boolean);
+        };
+        const repM = p.match(/replace\s+["']?([a-z0-9-]+)["']?\s+with\s+["']?([a-z0-9-]+)["']?/);
+        const remM = !repM && p.match(/(?:remove|delete|drop)\s+(?:the\s+)?(?:word\s+)?["']?([a-z0-9-]+)["']?/);
+        const addM = p.match(/(?:add|more)\s+keywords?\s+(?:about\s+|for\s+)?["']?([a-z0-9][a-z0-9 -]*?)["']?\s*$/);
+        if (repM) {
+          const re = new RegExp('\\b' + repM[1] + '\\b', 'gi');
+          done.forEach(item => touch(item, s => tidy(String(s || '').replace(re, repM[2]))));
+          applied.push(`replaced "${repM[1]}" with "${repM[2]}" in ${scope}`);
+        } else if (remM) {
+          const re = new RegExp('\\b' + remM[1] + '\\b', 'gi');
+          done.forEach(item => touch(item, (s, kind) => kind === 'keyword' ? (re.test(s) ? '' : s) : tidy(String(s || '').replace(re, ''))));
+          applied.push(`removed "${remM[1]}" from ${scope}`);
+        }
+        if (/shorter title/.test(p)) {
+          done.forEach(item => { if (item.title && item.title.length > 50) { const cut = item.title.slice(0, 50); item.title = (cut.includes(' ') ? cut.slice(0, cut.lastIndexOf(' ')) : cut).trim(); } });
+          applied.push('titles shortened to ≤50 chars');
+        }
+        if (addM && addM[1].trim()) {
+          const kw = addM[1].trim();
+          done.forEach(item => { item.keywords = item.keywords || []; if (!item.keywords.some(k => k.toLowerCase() === kw) && item.keywords.length < 50) item.keywords.push(kw); });
+          applied.push(`keyword "${kw}" added`);
+        }
+        if (applied.length) { renderCards(); showToast('Refined — changed only: ' + applied.join('; ')); input.value = ''; }
+        else showToast('Refine: nothing recognised. Try "remove word X", "shorter title", "add keyword Y" or "replace A with B".');
+        return applied;
+      }
+      function setProcessMode(mode) {
       STATE.processMode = mode;
       const bBtn = document.getElementById('modeBatchBtn');
       const sBtn = document.getElementById('modeSingleBtn');
