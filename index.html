@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" >
+  <meta name="viewport" content="width=1280, initial-scale=0.32, minimum-scale=0.2, maximum-scale=3.0, user-scalable=yes" >
+  <title data-id="th-modified">MetaForge - AI Keyword & Title Studio (V3.0)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #08080a;
+      --bg-header: #0d0d10;
+      --bg-sidebar: #111115;
+      --bg-card: #16161b;
+      --bg-input: #0c0c0f;
+      --border-subtle: #222229;
+      --border-strong: #2e2e38;
+      --accent-blue: #1a6dff;
+      --accent-blue-hover: #2b7aff;
+    }
+    body.theme-oled {
+      --bg-canvas: #000000;
+      --bg-header: #050505;
+      --bg-sidebar: #08080a;
+      --bg-card: #0e0e12;
+      --bg-input: #030305;
+      --border-subtle: #191920;
+    }
+    body.theme-slate {
+      --bg-canvas: #0c0e14;
+      --bg-header: #11141d;
+      --bg-sidebar: #151924;
+      --bg-card: #1b202e;
+      --bg-input: #0e1118;
+      --border-subtle: #272e40;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-width: 1240px;
+      background-color: var(--bg-canvas);
+      color: #e4e4e7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: auto;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #27272f; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f4c; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #25252e;
+      border-radius: 99px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #1a6dff;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 8px rgba(26, 109, 255, 0.7);
+    }
+
+    .toggle-track {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: #272730;
+      position: relative;
+      transition: background 0.2s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-track.active { background: #1a6dff; }
+    .toggle-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s ease;
+    }
+    .toggle-track.active .toggle-thumb { transform: translateX(16px); }
+
+    .platform-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: #a1a1aa;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .platform-btn:hover { border-color: #3a3a46; color: #f4f4f5; }
+    .platform-btn.active {
+      background: #1a6dff;
+      border-color: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(26, 109, 255, 0.35);
+    }
+
+    .ext-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: #a1a1aa;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 5px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ext-btn:hover { border-color: #3a3a46; color: #ffffff; }
+    .ext-btn.active {
+      background: #1a6dff;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .dropzone-box {
+      border: 1.5px dashed #2a2a35;
+      background: radial-gradient(circle at center, #121217 0%, #0b0b0e 100%);
+      transition: all 0.2s ease;
+    }
+    .dropzone-box:hover, .dropzone-box.dragover {
+      border-color: #1a6dff;
+      background: radial-gradient(circle at center, #131929 0%, #0b0d14 100%);
+    }
+
+    .kw-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      background: #18181f;
+      border: 1px solid #2a2a34;
+      color: #d4d4d8;
+      cursor: grab;
+      user-select: none;
+    }
+    .kw-chip.top10 {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .kw-chip:hover { border-color: #4f46e5; }
+  </style>
+<body class="flex flex-col min-h-screen select-none">
+
+  <!-- TOP COMMAND HEADER -->
+  <header style="background: var(--bg-header); border-bottom: 1px solid var(--border-subtle);" class="h-[58px] px-4 flex items-center justify-between sticky top-0 z-40">
+    <!-- Left Brand -->
+    <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('studio')">
+      <div class="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center shadow-inner">
+        <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"></path>
+          <path d="M8 14l4-6 4 6H8z" fill="currentColor" fill-opacity="0.25"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[15px] font-extrabold tracking-tight text-white">MetaForge</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        </div>
+        <div class="text-[9px] font-bold tracking-[0.16em] text-zinc-500 uppercase">AI ENGINE V3.0 • MAX 500</div>
+      </div>
+    </div>
+
+    <!-- Right Pills & Profile -->
+    <div class="flex items-center gap-2.5">
+      <!-- WhatsApp Community Direct Link -->
+      <div class="flex items-center rounded-full bg-[#15151c] border border-[#272733] hover:border-emerald-500/50 transition overflow-hidden">
+        <a id="communityLinkBtn" href="https://chat.whatsapp.com/" target="_blank" rel="noopener noreferrer" onclick="handleCommunityClick(event)" class="flex items-center gap-2 pl-3 pr-2 py-1.5 text-[10px] font-bold tracking-wider uppercase text-indigo-300 hover:text-white transition">
+          <span class="flex -space-x-1">
+            <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 flex items-center justify-center text-[8px] text-black font-black">W</span>
+            <span class="w-3.5 h-3.5 rounded-full bg-indigo-500 flex items-center justify-center text-[8px] text-white font-bold">M</span>
+            <span class="w-3.5 h-3.5 rounded-full bg-sky-500 flex items-center justify-center text-[8px] text-white font-bold">F</span>
+          </span>
+          <span>COMMUNITY</span>
+          <span class="text-zinc-500">›</span>
+        </a>
+        <button onclick="openModal('whatsappModal')" title="Set WhatsApp Group Link" class="pr-2.5 pl-1 py-1.5 text-zinc-500 hover:text-emerald-400 transition border-l border-[#24242f]">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+        </button>
+      </div>
+
+      <!-- Plan / Credits Pill -->
+      <button id="planBadgeBtn" onclick="openModal('licenseModal')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 text-[10px] font-bold tracking-wider uppercase text-amber-400 transition">
+        <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+        <span id="planBadgeText">PLAN: 50 CREDITS</span>
+      </button>
+
+      <!-- Pricing Pill -->
+      <button id="pricingNavBtn" onclick="togglePricingView()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#16161d] border border-[#2a2a36] hover:border-amber-500/40 text-[10px] font-bold tracking-wider uppercase text-amber-300 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7l3-7z"></path></svg>
+        <span>PRICING</span>
+      </button>
+
+      <!-- Avatar -->
+      <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-600 to-emerald-500 p-[1.5px]">
+        <div class="w-full h-full rounded-full bg-[#121217] flex items-center justify-center text-[11px] font-extrabold text-white">JU</div>
+      </div>
+
+      <!-- Developer Card -->
+      <div class="flex items-center gap-2 pl-2.5 pr-3 py-1 rounded-lg bg-[#14141a] border border-[#24242e]">
+        <div class="w-6 h-6 rounded-full bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-[10px] font-bold text-blue-400">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-[8px] font-bold tracking-widest text-zinc-500 uppercase">DEVELOPED BY</div>
+          <div class="text-[11px] font-bold text-zinc-200">Jasim Uddin</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN BODY -->
+  <div class="flex flex-1 min-h-[calc(100vh-58px)]">
+
+    <!-- FIXED 330px LEFT SIDEBAR -->
+    <aside id="leftSidebar" style="background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);" class="w-[330px] shrink-0 flex flex-col justify-between">
+      <div class="p-3.5 space-y-4 overflow-y-auto max-h-[calc(100vh-106px)]">
+
+        <!-- 3-Segment Theme Switcher -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0a0a0d] border border-[#1f1f26]">
+          <button onclick="setTheme('slate', this)" class="theme-tab py-1.5 rounded-md flex items-center justify-center text-zinc-500 hover:text-zinc-300 transition" title="Slate Studio">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path></svg>
+          </button>
+          <button onclick="setTheme('default', this)" class="theme-tab py-1.5 rounded-md flex items-center justify-center bg-[#1e1e26] text-sky-400 border border-[#2f2f3d] transition" title="Obsidian Matte">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8m-4-4v4"></path></svg>
+          </button>
+          <button onclick="setTheme('oled', this)" class="theme-tab py-1.5 rounded-md flex items-center justify-center text-zinc-500 hover:text-zinc-300 transition" title="Pure OLED Black">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg>
+          </button>
+        </div>
+
+        <!-- App Hub & Feedback 2-Column Tiles -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="openModal('appHubModal')" class="p-3 rounded-xl bg-[#16161c] border border-[#23232c] hover:border-blue-500/40 flex flex-col items-center justify-center gap-1.5 transition">
+            <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+            </div>
+            <span class="text-[11px] font-semibold text-zinc-200">App Hub</span>
+          </button>
+          <button onclick="openModal('feedbackModal')" class="p-3 rounded-xl bg-[#16161c] border border-[#23232c] hover:border-zinc-600 flex flex-col items-center justify-center gap-1.5 transition">
+            <div class="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-300 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path></svg>
+            </div>
+            <span class="text-[11px] font-semibold text-zinc-200">Feedback</span>
+          </button>
+        </div>
+
+        <!-- AI API Key Configuration Card -->
+        <div onclick="openModal('configModal')" class="p-3 rounded-xl bg-[#16161c] border border-[#24242e] hover:border-blue-500/50 flex items-center justify-between cursor-pointer transition">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/25 flex items-center justify-center text-blue-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold text-white flex items-center gap-1.5">
+                <span>Gemini API Keys</span>
+                <span id="keyStatusDot" class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+              </div>
+              <div id="keySummaryLabel" class="text-[10px] text-zinc-500">Add &amp; Manage API Keys</div>
+            </div>
+          </div>
+          <div class="w-6 h-6 rounded-full bg-[#22222b] text-zinc-300 flex items-center justify-center text-sm font-bold">+</div>
+        </div>
+
+        <!-- TARGET PLATFORM -->
+        <div>
+          <div class="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-zinc-400 uppercase mb-2">
+            <svg class="w-3 h-3 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+            <span>TARGET PLATFORM</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5" id="platformGrid">
+            <button class="platform-btn active col-span-2" data-platform="Normal (Universal)" onclick="selectPlatform(this)">Normal (All Sites / Universal)</button>
+            <button class="platform-btn" data-platform="Adobe Stock" onclick="selectPlatform(this)">Adobe Stock</button>
+            <button class="platform-btn" data-platform="Shutterstock" onclick="selectPlatform(this)">Shutterstock</button>
+            <button class="platform-btn" data-platform="Freepik" onclick="selectPlatform(this)">Freepik</button>
+            <button class="platform-btn" data-platform="Dreamstime" onclick="selectPlatform(this)">Dreamstime</button>
+            <button class="platform-btn" data-platform="iStock / Getty" onclick="selectPlatform(this)">iStock / Getty</button>
+            <button class="platform-btn" data-platform="Vecteezy" onclick="selectPlatform(this)">Vecteezy</button>
+            <button class="platform-btn" data-platform="Depositphotos" onclick="selectPlatform(this)">Depositphotos</button>
+            <button class="platform-btn" data-platform="Pond5" onclick="selectPlatform(this)">Pond5</button>
+            <button class="platform-btn" data-platform="123RF" onclick="selectPlatform(this)">123RF</button>
+            <button class="platform-btn" data-platform="Motion Array" onclick="selectPlatform(this)">Motion Array</button>
+          </div>
+        </div>
+
+        <!-- FILE EXTENSION NAME -->
+        <div>
+          <div class="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-zinc-400 uppercase mb-2">
+            <svg class="w-3 h-3 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            <span>FILE EXTENSION NAME</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5" id="extGrid">
+            <button class="ext-btn active" data-ext="Default" onclick="selectExt(this)">Default</button>
+            <button class="ext-btn" data-ext="JPG" onclick="selectExt(this)">JPG</button>
+            <button class="ext-btn" data-ext="JPEG" onclick="selectExt(this)">JPEG</button>
+            <button class="ext-btn" data-ext="PNG" onclick="selectExt(this)">PNG</button>
+            <button class="ext-btn" data-ext="EPS" onclick="selectExt(this)">EPS</button>
+            <button class="ext-btn" data-ext="AI" onclick="selectExt(this)">AI</button>
+            <button class="ext-btn" data-ext="MP4" onclick="selectExt(this)">MP4</button>
+            <button class="ext-btn" data-ext="MOV" onclick="selectExt(this)">MOV</button>
+            <button class="ext-btn" data-ext="SVG" onclick="selectExt(this)">SVG</button>
+          </div>
+        </div>
+
+        <!-- METADATA OPTIMIZATION -->
+        <div class="space-y-3 pt-1 border-t border-[#1e1e26]">
+          <div class="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-zinc-400 uppercase">
+            <svg class="w-3 h-3 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"></path></svg>
+            <span>METADATA OPTIMIZATION</span>
+          </div>
+
+          <!-- IMAGE TYPE -->
+          <div>
+            <label class="block text-[9px] font-bold tracking-wider text-zinc-500 uppercase mb-1">IMAGE TYPE</label>
+            <select id="imageType" class="w-full bg-[#0c0c0f] border border-[#222229] rounded-lg px-2.5 py-2 text-[11px] text-zinc-200 focus:outline-none focus:border-blue-500">
+              <option value="Auto-detect">None / Auto-detect</option>
+              <option value="Photo">Photography</option>
+              <option value="Vector Illustration">Vector Illustration</option>
+              <option value="3D Render">3D Render / Abstract</option>
+              <option value="Motion Graphics Loop">Motion Graphics / Video</option>
+              <option value="Isolated on Black">Isolated on Solid Black</option>
+              <option value="Isolated on White">Isolated on White Background</option>
+            </select>
+          </div>
+
+          <!-- TAGS COUNT -->
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-1">
+              <span class="text-zinc-400 uppercase">TAGS COUNT</span>
+              <span id="tagsCountVal" class="text-blue-400 mono">45</span>
+            </div>
+            <input type="range" id="tagsCount" min="10" max="49" value="45" oninput="document.getElementById('tagsCountVal').textContent=this.value">
+          </div>
+
+          <!-- TITLE LENGTH -->
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-1">
+              <span class="text-zinc-400 uppercase">TITLE LENGTH</span>
+              <span id="titleLenVal" class="text-blue-400 mono">70</span>
+            </div>
+            <input type="range" id="titleLen" min="40" max="200" value="70" oninput="document.getElementById('titleLenVal').textContent=this.value">
+          </div>
+
+          <!-- DESCRIPTION LENGTH -->
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-1">
+              <span class="text-zinc-400 uppercase">DESCRIPTION LENGTH</span>
+              <span id="descLenVal" class="text-blue-400 mono">200</span>
+            </div>
+            <input type="range" id="descLen" min="60" max="400" value="200" oninput="document.getElementById('descLenVal').textContent=this.value">
+          </div>
+
+          <!-- Single-Word Tags Toggle -->
+          <div class="p-2.5 rounded-lg bg-[#16161c] border border-[#222229] flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-[#22222b] text-[10px] font-bold text-zinc-300 flex items-center justify-center">T</span>
+              <span class="text-[11px] font-semibold text-zinc-200">Single-Word Tags</span>
+            </div>
+            <div id="singleWordToggle" class="toggle-track active" onclick="toggleSwitch(this, 'singleWord')">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+
+          <!-- AI Auto-Rename Files Toggle -->
+          <div class="p-2.5 rounded-lg bg-[#16161c] border border-[#222229] flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-zinc-200">AI Auto-Rename Files</span>
+                <span id="renameBadge" class="text-[8px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">ON</span>
+              </div>
+              <div class="text-[9px] text-zinc-500">Rename files from AI SEO title</div>
+            </div>
+            <div id="autoRenameToggle" class="toggle-track active" onclick="toggleSwitch(this, 'autoRename')">
+              <div class="toggle-thumb"></div>
+            </div>
+          </div>
+
+          <!-- PREFIX / SUFFIX -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[9px] font-bold text-zinc-500 uppercase mb-1">✎ PREFIX</label>
+              <input id="prefixInput" type="text" placeholder="HD..." class="w-full bg-[#0c0c0f] border border-[#222229] rounded-md px-2.5 py-1.5 text-[11px] text-zinc-200 focus:outline-none focus:border-blue-500">
+            </div>
+            <div>
+              <label class="block text-[9px] font-bold text-zinc-500 uppercase mb-1">✎ SUFFIX</label>
+              <input id="suffixInput" type="text" placeholder="stock..." class="w-full bg-[#0c0c0f] border border-[#222229] rounded-md px-2.5 py-1.5 text-[11px] text-zinc-200 focus:outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <!-- NEGATIVE TITLE WORDS -->
+          <div>
+            <label class="block text-[9px] font-bold text-blue-400 uppercase mb-1">⊘ NEGATIVE TITLE WORDS</label>
+            <textarea id="negTitleWords" rows="2" placeholder="generative, ai, abstract..." class="w-full bg-[#0c0c0f] border border-[#222229] rounded-lg p-2 text-[11px] text-zinc-200 focus:outline-none focus:border-blue-500 resize-none"></textarea>
+          </div>
+
+          <!-- NEGATIVE KEYWORDS -->
+          <div>
+            <label class="block text-[9px] font-bold text-blue-400 uppercase mb-1">⊘ NEGATIVE KEYWORDS</label>
+            <textarea id="negKeywords" rows="2" placeholder="isolated, background, white..." class="w-full bg-[#0c0c0f] border border-[#222229] rounded-lg p-2 text-[11px] text-zinc-200 focus:outline-none focus:border-blue-500 resize-none"></textarea>
+          </div>
+
+          <!-- CUSTOM METADATA INSTRUCTIONS -->
+          <div>
+            <label class="block text-[9px] font-bold text-blue-400 uppercase mb-1">⬡ CUSTOM METADATA INSTRUCTIONS</label>
+            <textarea id="customInstructions" rows="2" placeholder="e.g. Focus on color names, suggest season based on lighting..." class="w-full bg-[#0c0c0f] border border-[#222229] rounded-lg p-2 text-[11px] text-zinc-200 focus:outline-none focus:border-blue-500 resize-none"></textarea>
+          </div>
+
+          <!-- PRESETS BAR -->
+          <div class="flex items-center gap-1.5 pt-1">
+            <select id="presetSelect" onchange="loadSelectedPreset()" class="flex-1 bg-[#0c0c0f] border border-[#222229] rounded-md px-2 py-1.5 text-[11px] text-zinc-400 focus:outline-none">
+              <option value="">Load Preset...</option>
+            </select>
+            <button onclick="savePresetPrompt()" class="px-2.5 py-1.5 rounded-md bg-[#1a6dff] hover:bg-blue-500 text-[10px] font-bold text-white uppercase">SAVE</button>
+            <button onclick="deleteSelectedPreset()" class="p-1.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25" title="Delete Preset">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"></path></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PINNED BOTTOM: Processing Mode (Batch vs Single) -->
+      <div style="border-top: 1px solid var(--border-subtle); background: #0e0e12;" class="h-[52px] px-3.5 flex items-center justify-between gap-2">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Process Mode</span>
+        <div class="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[#09090c] border border-[#22222c]">
+          <button id="modeBatchBtn" onclick="setProcessMode('batch')" class="px-2.5 py-1 rounded-md bg-[#1a6dff] text-[10px] font-bold text-white transition">Batch (All)</button>
+          <button id="modeSingleBtn" onclick="setProcessMode('single')" class="px-2.5 py-1 rounded-md text-[10px] font-bold text-zinc-400 hover:text-white transition">Single File</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE AREA -->
+    <main class="flex-1 flex flex-col relative overflow-y-auto max-h-[calc(100vh-58px)]">
+
+      <!-- VIEW 1: STUDIO GENERATOR -->
+      <div id="studioView" class="flex-1 flex flex-col p-6">
+
+        <!-- Empty State Centered Dropzone (Matches Screenshot) -->
+        <div id="emptyDropzoneWrapper" class="flex-1 flex items-center justify-center">
+          <div id="dropzone" onclick="document.getElementById('fileInput').click()" class="dropzone-box w-full max-w-[680px] h-[540px] rounded-2xl flex flex-col items-center justify-center cursor-pointer p-8 text-center">
+            <div class="w-12 h-12 rounded-xl bg-[#1a1a22] border border-[#2a2a35] flex items-center justify-center text-zinc-300 mb-4 shadow-lg">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+            </div>
+            <h2 class="text-[16px] font-bold text-white mb-1.5">Upload Media</h2>
+            <p class="text-[11px] font-medium text-zinc-500">JPG, PNG, WEBP, MP4, MOV, SVG, EPS, AI (Max 500)</p>
+          </div>
+        </div>
+
+        <!-- Active Batch Workspace (Appears Once Files Are Added) -->
+        <div id="batchWorkspace" class="hidden space-y-4">
+          <!-- Batch Command Bar -->
+          <div class="p-3 rounded-xl bg-[#121217] border border-[#22222b] flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button onclick="document.getElementById('fileInput').click()" class="px-3 py-1.5 rounded-lg bg-[#1c1c24] hover:bg-[#252530] border border-[#2e2e3a] text-[11px] font-semibold text-white">+ Add Files (<span id="totalCountBadge">0</span>/500)</button>
+              <button onclick="clearAllFiles()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-[11px] font-semibold text-rose-400">Clear All</button>
+              <div class="h-4 w-[1px] bg-[#262630] mx-1"></div>
+              <div class="flex items-center gap-1 text-[10px]">
+                <button onclick="setFilter('all')" id="flt-all" class="px-2 py-1 rounded bg-blue-600 text-white font-bold">All</button>
+                <button onclick="setFilter('done')" id="flt-done" class="px-2 py-1 rounded bg-[#18181f] text-zinc-400 font-semibold">Done (<span id="doneCountBadge">0</span>)</button>
+                <button onclick="setFilter('pending')" id="flt-pending" class="px-2 py-1 rounded bg-[#18181f] text-zinc-400 font-semibold">Pending (<span id="pendingCountBadge">0</span>)</button>
+                <button onclick="setFilter('error')" id="flt-error" class="px-2 py-1 rounded bg-[#18181f] text-zinc-400 font-semibold">Errors (<span id="errorCountBadge">0</span>)</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="generateBtn" onclick="startBatchGeneration()" class="px-4 py-1.5 rounded-lg bg-[#1a6dff] hover:bg-blue-500 text-[11px] font-bold text-white shadow-lg shadow-blue-600/25 flex items-center gap-1.5">
+                <span>⚡ Generate Metadata</span>
+              </button>
+              <button id="pauseBtn" onclick="togglePauseBatch()" class="hidden px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-[11px] font-bold text-amber-300">Pause</button>
+              <button id="stopBtn" onclick="stopBatch()" class="hidden px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-[11px] font-bold text-rose-300">Stop</button>
+              <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white">Export CSV</button>
+              <button onclick="embedAllZip()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-[11px] font-bold text-white">Embed EXIF/XMP (ZIP)</button>
+              <button onclick="downloadRenamedBundleZip()" class="px-3 py-1.5 rounded-lg bg-[#1e1e28] hover:bg-[#2a2a38] border border-[#323242] text-[11px] font-bold text-zinc-200">Files + CSV (ZIP)</button>
+            </div>
+          </div>
+
+          <!-- Progress Telemetry Bar -->
+          <div id="progressBarBox" class="hidden p-3 rounded-xl bg-[#121217] border border-[#22222b] space-y-1.5">
+            <div class="flex justify-between text-[11px] font-semibold">
+              <span id="progressStatusText" class="text-blue-400">Processing batch...</span>
+              <span id="progressStatsText" class="text-zinc-400 mono">0 / 0 (0%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#1e1e26] overflow-hidden">
+              <div id="progressFill" class="h-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Results Cards List -->
+          <div id="cardsContainer" class="space-y-3"></div>
+
+          <!-- Pagination Footer -->
+          <div id="paginationBar" class="hidden py-3 flex items-center justify-between text-[11px] text-zinc-400">
+            <span id="pageInfoText">Showing 1-50 of 0</span>
+            <div class="flex items-center gap-2">
+              <button onclick="changePage(-1)" class="px-3 py-1 rounded bg-[#16161c] border border-[#262632] hover:text-white">← Prev</button>
+              <span id="pageNumBadge" class="mono font-bold text-white">Page 1</span>
+              <button onclick="changePage(1)" class="px-3 py-1 rounded bg-[#16161c] border border-[#262632] hover:text-white">Next →</button>
+            </div>
+          </div>
+        </div>
+
+        <input type="file" id="fileInput" multiple accept="image/*,video/*,.svg,.eps,.ai" class="hidden" onchange="handleFilesSelected(this.files)">
+      </div>
+
+      <!-- VIEW 2: CHOOSE YOUR POWER PLAN PRICING SCREEN -->
+      <div id="pricingView" class="hidden flex-1 flex flex-col items-center justify-center p-8">
+        <div class="w-full max-w-[960px]">
+          <button onclick="switchView('studio')" class="mb-6 flex items-center gap-2 text-[11px] font-bold tracking-wider uppercase text-zinc-400 hover:text-white">
+            <span>← BACK TO GENERATOR</span>
+          </button>
+
+          <div class="text-center mb-10">
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-[10px] font-bold tracking-widest uppercase text-indigo-400 mb-3">• PREMIUM MEMBERSHIP</span>
+            <h1 class="text-4xl font-black text-white tracking-tight">Choose Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Power Plan</span></h1>
+            <p class="text-xs text-zinc-400 mt-2 max-w-md mx-auto">Unlock the full potential of MetaForge with unlimited 500-file generations, priority workers, and full commercial export.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-6">
+            <!-- FREE TIER -->
+            <div class="p-6 rounded-2xl bg-[#111116] border border-[#22222c] flex flex-col justify-between">
+              <div>
+                <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mb-5">○</div>
+                <div class="text-[11px] font-bold tracking-wider text-zinc-400 uppercase">FREE TIER</div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                  <span class="text-4xl font-black text-white">৳0</span>
+                  <span class="text-[10px] font-bold text-zinc-500 uppercase">FOREVER</span>
+                </div>
+                <ul class="mt-6 space-y-3 text-xs text-zinc-300">
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 50 Daily Credits</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Access to All Features</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Community WhatsApp Support</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Standard Queue Speed</li>
+                </ul>
+              </div>
+              <button onclick="switchView('studio')" class="mt-8 w-full py-2.5 rounded-xl bg-[#1c1c24] border border-[#2a2a36] text-[11px] font-bold uppercase tracking-wider text-zinc-300">CURRENT PLAN</button>
+            </div>
+
+            <!-- MONTHLY PRO -->
+            <div class="p-6 rounded-2xl bg-[#12121a] border-2 border-indigo-500/60 shadow-2xl shadow-indigo-600/15 relative flex flex-col justify-between">
+              <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-indigo-600 text-[9px] font-extrabold tracking-widest uppercase text-white">MOST POPULAR</div>
+              <div>
+                <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-5">⚡</div>
+                <div class="text-[11px] font-bold tracking-wider text-zinc-300 uppercase">MONTHLY PRO</div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                  <span class="text-4xl font-black text-white">৳50</span>
+                  <span class="text-[10px] font-bold text-zinc-400 uppercase">PER MONTH</span>
+                </div>
+                <ul class="mt-6 space-y-3 text-xs text-zinc-200">
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Unlimited Generations</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 500-File Turbo Batch Mode</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Premium Badge on Profile</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> 24/7 Priority Support</li>
+                </ul>
+              </div>
+              <button onclick="openModal('licenseModal')" class="mt-8 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold uppercase tracking-wider text-white shadow-lg shadow-indigo-600/30">UPGRADE NOW</button>
+            </div>
+
+            <!-- 6 MONTHS PRO -->
+            <div class="p-6 rounded-2xl bg-[#111116] border border-[#22222c] flex flex-col justify-between">
+              <div>
+                <div class="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-center text-purple-400 mb-5">☆</div>
+                <div class="text-[11px] font-bold tracking-wider text-zinc-400 uppercase">6 MONTHS PRO</div>
+                <div class="mt-2 flex items-baseline gap-1.5">
+                  <span class="text-4xl font-black text-white">৳250</span>
+                  <span class="text-[10px] font-bold text-zinc-500 uppercase">FOR 6 MONTHS</span>
+                </div>
+                <ul class="mt-6 space-y-3 text-xs text-zinc-300">
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Unlimited Generations</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Access to All Features</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Save ৳50 (Best Value)</li>
+                  <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> VIP WhatsApp Support</li>
+                </ul>
+              </div>
+              <button onclick="openModal('licenseModal')" class="mt-8 w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-[11px] font-bold uppercase tracking-wider text-black">GET 6 MONTHS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOATING BOTTOM-RIGHT HISTORY PILL -->
+      <button onclick="openHistoryDrawer()" class="fixed bottom-4 right-5 z-30 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#171720] hover:bg-[#1f1f2b] border border-[#2d2d3d] shadow-xl text-[11px] font-bold text-zinc-200 transition">
+        <span class="w-4 h-4 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-[10px]">◷</span>
+        <span>History</span>
+      </button>
+    </main>
+  </div>
+
+  <!-- MODAL: GEMINI API KEY SETTINGS ONLY -->
+  <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-[#131318] border border-[#282834] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Gemini API Key Configuration</h3>
+        <button onclick="closeModal('configModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-[10px] font-bold text-blue-400 uppercase">Google Gemini API Keys (Auto-Rotation Supported)</label>
+          <a href="https://aistudio.google.com/apikey" target="_blank" class="text-[10px] font-semibold text-sky-400 hover:underline">Get Free API Key ↗</a>
+        </div>
+        <textarea id="apiKeysInput" rows="4" placeholder="AIzaSy... (Paste 1 or multiple keys separated by comma or new line)" class="w-full bg-[#0a0a0d] border border-[#24242f] rounded-lg p-2.5 text-xs text-white mono focus:outline-none focus:border-blue-500"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">Gemini Model</label>
+          <select id="modelSelect" class="w-full bg-[#0a0a0d] border border-[#24242f] rounded-lg px-2.5 py-2 text-xs text-white">
+            <option value="auto">Auto-Detect Best Model (Recommended)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (Latest Fast)</option>
+            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Highest Accuracy)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Stable Flash)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">Parallel Workers (500-Batch)</label>
+          <select id="workerCountSelect" class="w-full bg-[#0a0a0d] border border-[#24242f] rounded-lg px-2.5 py-2 text-xs text-white">
+            <option value="1">1x Safe (Free Tier)</option>
+            <option value="2">2x Fast (Multi-Key)</option>
+            <option value="3">3x Turbo (Pro)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('configModal')" class="px-4 py-2 rounded-lg bg-[#1d1d26] text-xs font-semibold text-zinc-300">Cancel</button>
+        <button onclick="saveConfig()" class="px-5 py-2 rounded-lg bg-[#1a6dff] hover:bg-blue-500 text-xs font-bold text-white">Save API Keys</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WHATSAPP COMMUNITY LINK -->
+  <div id="whatsappModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#131318] border border-[#282834] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Community WhatsApp Group Link</h3>
+        <button onclick="closeModal('whatsappModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold text-emerald-400 uppercase mb-1">WhatsApp Group Invite URL</label>
+        <input id="whatsappUrlInput" type="url" placeholder="https://chat.whatsapp.com/YourGroupInviteCode" class="w-full bg-[#0a0a0d] border border-[#24242f] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('whatsappModal')" class="px-4 py-2 rounded-lg bg-[#1d1d26] text-xs font-semibold text-zinc-300">Cancel</button>
+        <button onclick="saveWhatsappUrl()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Save Group Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: POST-PROCESSING EXPORT CHOICE POPUP -->
+  <div id="exportChoiceModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#131319] border border-[#2a2a38] p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-sm font-bold">✓</span>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">SEO Processing Complete!</h3>
+            <p id="exportReadySummary" class="text-[10px] text-zinc-400">Choose how you want to download your files:</p>
+          </div>
+        </div>
+        <button onclick="closeModal('exportChoiceModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="closeModal('exportChoiceModal'); exportCSV();" class="w-full p-3.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 flex items-center justify-between text-left transition">
+          <div>
+            <div class="text-xs font-extrabold text-emerald-300">1. Download Official Platform CSV</div>
+            <div id="csvFormatHint" class="text-[10px] text-zinc-400 mt-0.5">Formatted strictly for Adobe Stock CSV uploader</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-[10px] font-bold text-white">CSV ↓</span>
+        </button>
+
+        <button onclick="closeModal('exportChoiceModal'); embedAllZip();" class="w-full p-3.5 rounded-xl bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/40 flex items-center justify-between text-left transition">
+          <div>
+            <div class="text-xs font-extrabold text-purple-300">2. Download Embedded Metadata Files (ZIP)</div>
+            <div class="text-[10px] text-zinc-400 mt-0.5">Injects Title, Description &amp; Keywords (EXIF/XMP) into images + CSV</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-purple-600 text-[10px] font-bold text-white">ZIP ↓</span>
+        </button>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closeModal('exportChoiceModal')" class="px-4 py-1.5 rounded-lg bg-[#1c1c24] text-[11px] font-semibold text-zinc-300 hover:text-white">Review / Edit First</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LICENSE & BKASH ACTIVATION -->
+  <div id="licenseModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#131318] border border-[#282834] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Activate MetaForge Pro</h3>
+        <button onclick="closeModal('licenseModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 space-y-1">
+        <div class="font-bold">bKash Send Money (Personal): <span class="mono text-white">01XXXXXXXXX</span></div>
+        <div class="text-[11px] text-amber-300/80">Monthly Pro: ৳50 • 6 Months Pro: ৳250. Enter your License Key or TrxID below:</div>
+      </div>
+      <input id="licenseKeyInput" type="text" placeholder="Enter Pro Key (e.g. METAFORGE-PRO-2026)" class="w-full bg-[#0a0a0d] border border-[#24242f] rounded-lg px-3 py-2.5 text-xs text-white mono uppercase">
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('licenseModal')" class="px-4 py-2 rounded-lg bg-[#1d1d26] text-xs font-semibold text-zinc-300">Close</button>
+        <button onclick="activateLicense()" class="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-extrabold text-black">Unlock Pro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: APP HUB -->
+  <div id="appHubModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#131318] border border-[#282834] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Contributor App Hub</h3>
+        <button onclick="closeModal('appHubModal')" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <a href="https://contributor.stock.adobe.com" target="_blank" class="p-3 rounded-xl bg-[#1a1a22] border border-[#2a2a36] hover:border-blue-500 font-semibold text-zinc-200">Adobe Stock Portal ↗</a>
+        <a href="https://submit.shutterstock.com" target="_blank" class="p-3 rounded-xl bg-[#1a1a22] border border-[#2a2a36] hover:border-rose-500 font-semibold text-zinc-200">Shutterstock Submit ↗</a>
+        <a href="https://contributor.freepik.com" target="_blank" class="p-3 rounded-xl bg-[#1a1a22] border border-[#2a2a36] hover:border-sky-500 font-semibold text-zinc-200">Freepik Contributor ↗</a>
+        <a href="https://www.dreamstime.com/upload" target="_blank" class="p-3 rounded-xl bg-[#1a1a22] border border-[#2a2a36] hover:border-emerald-500 font-semibold text-zinc-200">Dreamstime Upload ↗</a>
+        <a href="https://esp.gettyimages.com" target="_blank" class="p-3 rounded-xl bg-[#1a1a22] border border-[#2a2a36] hover:border-amber-500 font-semibold text-zinc-200">iStock / Getty ESP ↗</a>
+        <a href="https://www.vecteezy.com/contributors" target="_blank" class="p-3 rounded-xl bg-[#1a1a22] border border-[#2a2a36] hover:border-orange-500 font-semibold text-zinc-200">Vecteezy Studio ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FEEDBACK -->
+  <div id="feedbackModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#131318] border border-[#282834] p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Send Feedback &amp; Support</h3>
+        <button onclick="closeModal('feedbackModal')" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400">Have feature requests or need help with CSV uploads? Message directly in our WhatsApp community.</p>
+      <a id="feedbackWhatsappBtn" href="https://chat.whatsapp.com/" target="_blank" onclick="handleCommunityClick(event)" class="block w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-center text-xs font-bold text-white">Open WhatsApp Community</a>
+    </div>
+  </div>
+
+  <!-- HISTORY DRAWER -->
+  <div id="historyDrawer" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
+    <div class="w-[420px] h-full bg-[#111116] border-l border-[#24242e] p-5 flex flex-col justify-between">
+      <div class="flex items-center justify-between pb-3 border-b border-[#22222b]">
+        <h3 class="text-sm font-extrabold text-white">Session History</h3>
+        <button onclick="closeHistoryDrawer()" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <div id="historyList" class="flex-1 overflow-y-auto py-3 space-y-2 text-xs text-zinc-400"></div>
+      <button onclick="clearHistory()" class="w-full py-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">Clear History</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-16 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#1a6dff] text-white text-xs font-bold shadow-2xl"></div>
+
+  <script>
+    const STATE = {
+      platform: 'Normal (Universal)',
+      extOverride: 'Default',
+      singleWord: true,
+      autoRename: true,
+      autoCsv: false,
+      processMode: 'batch',
+      apiKeys: [],
+      keyIndex: 0,
+      model: 'auto',
+      workers: 2,
+      whatsappUrl: '',
+      isPro: false,
+      credits: 50,
+      files: [],
+      filter: 'all',
+      page: 1,
+      perPage: 50,
+      isRunning: false,
+      isPaused: false,
+      abortFlag: false
+    };
+
+    const BANNED_WORDS = ['nike','adidas','apple','iphone','disney','marvel','cocacola','pepsi','gucci','rolex','4k','8k','hd','uhd','vector','eps','royalty free','copyright'];
+
+    function init() {
+      const savedKeys = localStorage.getItem('mf_api_keys') || '';
+      const savedWa = localStorage.getItem('mf_whatsapp_url') || '';
+      let savedModel = localStorage.getItem('mf_model') || 'auto';
+      if (savedModel === 'gemini-3.0-flash' || savedModel === 'gemini-3.0-pro') {
+        savedModel = 'auto';
+        localStorage.setItem('mf_model', savedModel);
+      }
+      const savedWorkers = parseInt(localStorage.getItem('mf_workers') || '2', 10);
+      const savedPro = localStorage.getItem('mf_is_pro') === 'true';
+
+      STATE.apiKeys = savedKeys.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
+      /* Shared Studio key: Jasim's Studio shell saves ONE Gemini key under
+         these shared localStorage slots so a single key runs every tool.
+         If a shared key exists it is used first; this tool's own key field
+         and credits behaviour are unchanged. */
+      const sharedKey = (localStorage.getItem('vf_gemini_key') || localStorage.getItem('psd_studio_pro_gemini_key_v2') || '').trim();
+      if (sharedKey && STATE.apiKeys.indexOf(sharedKey) === -1) STATE.apiKeys.unshift(sharedKey);
+      STATE.whatsappUrl = savedWa;
+      STATE.model = savedModel;
+      STATE.workers = savedWorkers;
+      STATE.isPro = savedPro;
+
+      document.getElementById('apiKeysInput').value = savedKeys;
+      document.getElementById('whatsappUrlInput').value = savedWa;
+      document.getElementById('modelSelect').value = savedModel;
+      document.getElementById('workerCountSelect').value = String(savedWorkers);
+
+      updateConfigIndicators();
+      updatePlanUI();
+      refreshPresetsDropdown();
+      setupDragDrop();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function setTheme(mode, btn) {
+      document.body.classList.remove('theme-oled', 'theme-slate');
+      if (mode === 'oled') document.body.classList.add('theme-oled');
+      if (mode === 'slate') document.body.classList.add('theme-slate');
+      document.querySelectorAll('.theme-tab').forEach(b => {
+        b.className = 'theme-tab py-1.5 rounded-md flex items-center justify-center text-zinc-500 hover:text-zinc-300 transition';
+      });
+      btn.className = 'theme-tab py-1.5 rounded-md flex items-center justify-center bg-[#1e1e26] text-sky-400 border border-[#2f2f3d] transition';
+    }
+
+    function switchView(view) {
+      document.getElementById('studioView').classList.toggle('hidden', view !== 'studio');
+      document.getElementById('pricingView').classList.toggle('hidden', view !== 'pricing');
+    }
+
+    function togglePricingView() {
+      const isPricingHidden = document.getElementById('pricingView').classList.contains('hidden');
+      switchView(isPricingHidden ? 'pricing' : 'studio');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function handleCommunityClick(e) {
+      if (!STATE.whatsappUrl || STATE.whatsappUrl === 'https://chat.whatsapp.com/') {
+        e.preventDefault();
+        openModal('whatsappModal');
+        showToast('Paste your WhatsApp Group invite link first!');
+      }
+    }
+
+    function saveConfig() {
+      const rawKeys = document.getElementById('apiKeysInput').value;
+      STATE.apiKeys = rawKeys.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
+      /* Keep the shared Studio key (see init) even after saving own keys. */
+      const sharedKey = (localStorage.getItem('vf_gemini_key') || localStorage.getItem('psd_studio_pro_gemini_key_v2') || '').trim();
+      if (sharedKey && STATE.apiKeys.indexOf(sharedKey) === -1) STATE.apiKeys.unshift(sharedKey);
+      STATE.model = document.getElementById('modelSelect').value;
+      STATE.workers = parseInt(document.getElementById('workerCountSelect').value, 10);
+
+      localStorage.setItem('mf_api_keys', rawKeys);
+      localStorage.setItem('mf_model', STATE.model);
+      localStorage.setItem('mf_workers', String(STATE.workers));
+
+      updateConfigIndicators();
+      closeModal('configModal');
+      showToast('Gemini API Keys saved!');
+    }
+
+    function saveWhatsappUrl() {
+      const wa = document.getElementById('whatsappUrlInput').value.trim();
+      STATE.whatsappUrl = wa;
+      localStorage.setItem('mf_whatsapp_url', wa);
+      updateConfigIndicators();
+      closeModal('whatsappModal');
+      showToast('WhatsApp Group link saved!');
+    }
+
+    function updateConfigIndicators() {
+      const dot = document.getElementById('keyStatusDot');
+      const label = document.getElementById('keySummaryLabel');
+      if (STATE.apiKeys.length > 0) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        label.textContent = `${STATE.apiKeys.length} API Key(s) • ${STATE.workers}x Worker`;
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+        label.textContent = 'Add & Manage API Keys';
+      }
+      const href = STATE.whatsappUrl || 'https://chat.whatsapp.com/';
+      document.getElementById('communityLinkBtn').href = href;
+      document.getElementById('feedbackWhatsappBtn').href = href;
+    }
+
+    function setProcessMode(mode) {
+      STATE.processMode = mode;
+      const bBtn = document.getElementById('modeBatchBtn');
+      const sBtn = document.getElementById('modeSingleBtn');
+      const gBtn = document.getElementById('generateBtn');
+      if (mode === 'batch') {
+        bBtn.className = 'px-2.5 py-1 rounded-md bg-[#1a6dff] text-[10px] font-bold text-white transition';
+        sBtn.className = 'px-2.5 py-1 rounded-md text-[10px] font-bold text-zinc-400 hover:text-white transition';
+        gBtn.innerHTML = '<span>⚡ Generate Batch (All)</span>';
+      } else {
+        sBtn.className = 'px-2.5 py-1 rounded-md bg-[#1a6dff] text-[10px] font-bold text-white transition';
+        bBtn.className = 'px-2.5 py-1 rounded-md text-[10px] font-bold text-zinc-400 hover:text-white transition';
+        gBtn.innerHTML = '<span>⚡ Generate Next Single</span>';
+      }
+    }
+
+    function openExportChoiceModal() {
+      const doneCount = STATE.files.filter(f => f.status === 'done').length;
+      document.getElementById('exportReadySummary').textContent = `${doneCount} file(s) ready • Target: ${STATE.platform}`;
+      document.getElementById('csvFormatHint').textContent = `Official ${STATE.platform} CSV column structure`;
+      openModal('exportChoiceModal');
+    }
+
+    function activateLicense() {
+      const val = document.getElementById('licenseKeyInput').value.trim().toUpperCase();
+      if (val === 'METAFORGE-PRO-2026' || val === 'JASIM-VIP-PRO' || val.length >= 8) {
+        STATE.isPro = true;
+        localStorage.setItem('mf_is_pro', 'true');
+        updatePlanUI();
+        closeModal('licenseModal');
+        showToast('Pro Plan Unlocked! Unlimited generations active.');
+      } else {
+        showToast('Enter a valid Pro Key or bKash TrxID.');
+      }
+    }
+
+    function updatePlanUI() {
+      const txt = document.getElementById('planBadgeText');
+      txt.textContent = STATE.isPro ? 'PRO UNLOCKED' : `PLAN: ${STATE.credits} CREDITS`;
+    }
+
+    function selectPlatform(btn) {
+      document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      STATE.platform = btn.dataset.platform;
+    }
+
+    function selectExt(btn) {
+      document.querySelectorAll('.ext-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      STATE.extOverride = btn.dataset.ext;
+      renderCards();
+    }
+
+    function toggleSwitch(el, key) {
+      el.classList.toggle('active');
+      STATE[key] = el.classList.contains('active');
+      if (key === 'autoRename') {
+        const badge = document.getElementById('renameBadge');
+        badge.textContent = STATE.autoRename ? 'ON' : 'OFF';
+        badge.className = STATE.autoRename
+          ? 'text-[8px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400'
+          : 'text-[8px] font-extrabold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400';
+        renderCards();
+      }
+    }
+
+    function setupDragDrop() {
+      const dz = document.getElementById('dropzone');
+      ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+      ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+      dz.addEventListener('drop', e => handleFilesSelected(e.dataTransfer.files));
+    }
+
+    async function handleFilesSelected(fileList) {
+      const incoming = Array.from(fileList);
+      if (!incoming.length) return;
+      const room = 500 - STATE.files.length;
+      const slice = incoming.slice(0, room);
+      if (incoming.length > room) showToast('Maximum 500 files allowed per batch.');
+
+      for (const file of slice) {
+        const id = 'f_' + Math.random().toString(36).slice(2, 10);
+        const thumb = await createLightThumb(file);
+        STATE.files.push({
+          id,
+          file,
+          origName: file.name,
+          thumb,
+          status: 'pending',
+          title: '',
+          description: '',
+          keywords: [],
+          prompt: '',
+          qualityScore: null,
+          rejectionRisk: '',
+          category: '',
+          errorMsg: ''
+        });
+      }
+
+      document.getElementById('emptyDropzoneWrapper').classList.add('hidden');
+      document.getElementById('batchWorkspace').classList.remove('hidden');
+      updateCounters();
+      renderCards();
+    }
+
+    function createLightThumb(file) {
+      return new Promise(resolve => {
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const scale = Math.min(1, 220 / Math.max(img.width, img.height));
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', 0.72));
+            };
+            img.onerror = () => resolve('');
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        } else if (file.type.startsWith('video/')) {
+          const url = URL.createObjectURL(file);
+          const video = document.createElement('video');
+          video.src = url;
+          video.muted = true;
+          video.onloadedmetadata = () => { video.currentTime = Math.min(1, video.duration / 2); };
+          video.onseeked = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 220;
+            canvas.height = Math.max(120, Math.round(220 * (video.videoHeight / (video.videoWidth || 16))));
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            resolve(canvas.toDataURL('image/jpeg', 0.7));
+          };
+          video.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
+        } else {
+          resolve('');
+        }
+      });
+    }
+
+    function extractPayloadBase64(file) {
+      return new Promise(resolve => {
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const scale = Math.min(1, 512 / Math.max(img.width, img.height));
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', 0.76).split(',')[1]);
+            };
+            img.onerror = () => resolve(null);
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        } else if (file.type.startsWith('video/')) {
+          const url = URL.createObjectURL(file);
+          const video = document.createElement('video');
+          video.src = url;
+          video.muted = true;
+          video.onloadedmetadata = () => { video.currentTime = Math.min(1.5, video.duration * 0.45); };
+          video.onseeked = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 480;
+            canvas.height = Math.max(270, Math.round(480 * (video.videoHeight / (video.videoWidth || 16))));
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            resolve(canvas.toDataURL('image/jpeg', 0.75).split(',')[1]);
+          };
+          video.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+        } else {
+          resolve(null);
+        }
+      });
+    }
+
+    const RESOLVED_MODEL_CACHE = {};
+
+    async function resolveModelForKey(apiKey) {
+      if (STATE.model !== 'auto') return STATE.model;
+      if (RESOLVED_MODEL_CACHE[apiKey]) return RESOLVED_MODEL_CACHE[apiKey];
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (res.ok) {
+          const data = await res.json();
+          const supported = (data.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+            .map(m => m.name.replace('models/', ''));
+          const preferred = [
+            'gemini-3-flash-preview',
+            'gemini-3.0-flash',
+            'gemini-2.5-flash',
+            'gemini-2.0-flash',
+            'gemini-3.1-pro-preview',
+            'gemini-2.5-pro'
+          ];
+          for (const p of preferred) {
+            if (supported.includes(p)) {
+              RESOLVED_MODEL_CACHE[apiKey] = p;
+              return p;
+            }
+          }
+          const anyFlash = supported.find(n => n.includes('flash') && !n.includes('lite'));
+          if (anyFlash) {
+            RESOLVED_MODEL_CACHE[apiKey] = anyFlash;
+            return anyFlash;
+          }
+          if (supported.length) {
+            RESOLVED_MODEL_CACHE[apiKey] = supported[0];
+            return supported[0];
+          }
+        }
+      } catch (e) {}
+      return 'gemini-3-flash-preview';
+    }
+
+    function getNextApiKey() {
+      if (!STATE.apiKeys.length) return null;
+      const key = STATE.apiKeys[STATE.keyIndex % STATE.apiKeys.length];
+      STATE.keyIndex++;
+      return key;
+    }
+
+    async function startBatchGeneration() {
+      if (!STATE.apiKeys.length) {
+        openModal('configModal');
+        showToast('Please add at least 1 Gemini API Key first.');
+        return;
+      }
+      let pending = STATE.files.filter(f => f.status !== 'done');
+      if (STATE.processMode === 'single' && pending.length > 0) {
+        pending = [pending[0]];
+      }
+      if (!pending.length) { showToast('All files already processed.'); return; }
+
+      STATE.isRunning = true;
+      STATE.isPaused = false;
+      STATE.abortFlag = false;
+      document.getElementById('pauseBtn').classList.remove('hidden');
+      document.getElementById('stopBtn').classList.remove('hidden');
+      document.getElementById('progressBarBox').classList.remove('hidden');
+
+      let idx = 0;
+      const workerCount = Math.min(STATE.workers, pending.length);
+
+      const worker = async () => {
+        while (idx < pending.length && !STATE.abortFlag) {
+          while (STATE.isPaused && !STATE.abortFlag) {
+            await new Promise(r => setTimeout(r, 300));
+          }
+          if (STATE.abortFlag) break;
+          const item = pending[idx++];
+          if (!item) break;
+          await processSingleItem(item);
+          updateCounters();
+          updateProgressUI();
+          renderCards();
+        }
+      };
+
+      await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+      STATE.isRunning = false;
+      document.getElementById('pauseBtn').classList.add('hidden');
+      document.getElementById('stopBtn').classList.add('hidden');
+      saveHistorySnapshot();
+      if (STATE.files.some(f => f.status === 'done')) openExportChoiceModal();
+      showToast('Batch metadata generation completed!');
+    }
+
+    function togglePauseBatch() {
+      STATE.isPaused = !STATE.isPaused;
+      document.getElementById('pauseBtn').textContent = STATE.isPaused ? 'Resume' : 'Pause';
+    }
+
+    function stopBatch() {
+      STATE.abortFlag = true;
+      STATE.isPaused = false;
+    }
+
+    async function processSingleItem(item) {
+      item.status = 'processing';
+      renderCards();
+
+      const apiKey = getNextApiKey();
+      const base64Data = await extractPayloadBase64(item.file);
+      const targetTags = parseInt(document.getElementById('tagsCount').value, 10);
+      const targetTitle = parseInt(document.getElementById('titleLen').value, 10);
+      const targetDesc = parseInt(document.getElementById('descLen').value, 10);
+      const imgType = document.getElementById('imageType').value;
+      const negTitle = document.getElementById('negTitleWords').value;
+      const negKw = document.getElementById('negKeywords').value;
+      const customInst = document.getElementById('customInstructions').value;
+
+      const sysPrompt = `Senior microstock SEO specialist for ${STATE.platform}. Inspect visual details (subject, action, colors, setting, mood, composition; file: ${item.origName}, type: ${imgType}).
+Output strict JSON:
+- "title": High-converting commercial SEO title (~${targetTitle} chars, clear subject + context, no keyword stuffing, no camera jargon). Strictly exclude: ${negTitle || 'none'}.
+- "description": Detailed, natural commercial stock description (~${targetDesc} chars) explaining the visual scene, lighting, concept, and buyer use-case.
+- "keywords": Array of ${targetTags} high-search-volume ${STATE.singleWord ? 'single-word' : '1-2 word'} tags ranked from most specific subject/concept (top 10) to broader attributes. Strictly exclude: ${negKw || 'none'}.
+- "qualityScore": Integer 1-10 stock technical quality.
+- "rejectionRisk": "Low", "Medium", or "High".
+- "category": Best ${STATE.platform} category.
+Custom rules: ${customInst || 'None'}.`;
+
+      const parts = [{ text: sysPrompt }];
+      if (base64Data) {
+        parts.push({ inline_data: { mime_type: 'image/jpeg', data: base64Data } });
+      }
+
+      try {
+        const activeModel = await resolveModelForKey(apiKey);
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.3, thinkingConfig: { thinkingBudget: 0 } }
+          })
+        });
+        let data = await res.json();
+        if (!res.ok && String(data.error?.message || '').toLowerCase().includes('thinking')) {
+          const retryRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
+            })
+          });
+          data = await retryRes.json();
+          if (!retryRes.ok) throw new Error(data.error?.message || 'API Error');
+        } else if (!res.ok) {
+          throw new Error(data.error?.message || 'API Error');
+        }
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawText);
+
+        const prefix = document.getElementById('prefixInput').value.trim();
+        const suffix = document.getElementById('suffixInput').value.trim();
+        let finalTitle = (parsed.title || item.origName.replace(/\.[^.]+$/, '')).trim();
+        if (prefix) finalTitle = `${prefix} ${finalTitle}`;
+        if (suffix) finalTitle = `${finalTitle} ${suffix}`;
+
+        const extraBanned = negKw.split(',').map(w => w.trim().toLowerCase()).filter(Boolean);
+        const allBanned = new Set([...BANNED_WORDS, ...extraBanned]);
+        let cleanKws = (parsed.keywords || [])
+          .map(k => String(k).trim().toLowerCase())
+          .filter(k => k && !allBanned.has(k));
+        if (STATE.singleWord) {
+          cleanKws = cleanKws.map(k => k.split(/\s+/)[0]).filter(Boolean);
+        }
+        cleanKws = [...new Set(cleanKws)].slice(0, targetTags);
+
+        item.title = finalTitle;
+        item.description = parsed.description || finalTitle;
+        item.keywords = cleanKws;
+        item.prompt = parsed.prompt || finalTitle;
+        item.qualityScore = parsed.qualityScore || 9;
+        item.rejectionRisk = parsed.rejectionRisk || 'Low';
+        item.category = parsed.category || 'Graphic Resources';
+        item.status = 'done';
+      } catch (err) {
+        item.status = 'error';
+        item.errorMsg = err.message;
+      }
+    }
+
+    function getOutputFilename(item, index) {
+      const origExtMatch = item.origName.match(/\.([^.]+)$/);
+      const origExt = origExtMatch ? origExtMatch[1] : 'jpg';
+      const finalExt = STATE.extOverride === 'Default' ? origExt : STATE.extOverride.toLowerCase();
+      if (!STATE.autoRename || !item.title) {
+        return item.origName.replace(/\.[^.]+$/, '') + '.' + finalExt;
+      }
+      const slug = item.title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 75) || `asset-${index + 1}`;
+      return `${slug}-${index + 1}.${finalExt}`;
+    }
+
+    function updateCounters() {
+      const total = STATE.files.length;
+      const done = STATE.files.filter(f => f.status === 'done').length;
+      const err = STATE.files.filter(f => f.status === 'error').length;
+      const pend = total - done - err;
+      document.getElementById('totalCountBadge').textContent = total;
+      document.getElementById('doneCountBadge').textContent = done;
+      document.getElementById('pendingCountBadge').textContent = pend;
+      document.getElementById('errorCountBadge').textContent = err;
+    }
+
+    function updateProgressUI() {
+      const total = STATE.files.length;
+      const done = STATE.files.filter(f => f.status === 'done' || f.status === 'error').length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progressStatsText').textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    }
+
+    function setFilter(f) {
+      STATE.filter = f;
+      STATE.page = 1;
+      ['all','done','pending','error'].forEach(k => {
+        const el = document.getElementById('flt-' + k);
+        el.className = k === f ? 'px-2 py-1 rounded bg-blue-600 text-white font-bold' : 'px-2 py-1 rounded bg-[#18181f] text-zinc-400 font-semibold';
+      });
+      renderCards();
+    }
+
+    function changePage(delta) {
+      const filtered = getFilteredFiles();
+      const maxPage = Math.max(1, Math.ceil(filtered.length / STATE.perPage));
+      STATE.page = Math.min(maxPage, Math.max(1, STATE.page + delta));
+      renderCards();
+    }
+
+    function getFilteredFiles() {
+      if (STATE.filter === 'all') return STATE.files;
+      return STATE.files.filter(f => f.status === STATE.filter);
+    }
+
+    function renderCards() {
+      const container = document.getElementById('cardsContainer');
+      const filtered = getFilteredFiles();
+      const start = (STATE.page - 1) * STATE.perPage;
+      const slice = filtered.slice(start, start + STATE.perPage);
+
+      const pagBar = document.getElementById('paginationBar');
+      if (filtered.length > STATE.perPage) {
+        pagBar.classList.remove('hidden');
+        document.getElementById('pageInfoText').textContent = `Showing ${start + 1}-${Math.min(start + STATE.perPage, filtered.length)} of ${filtered.length}`;
+        document.getElementById('pageNumBadge').textContent = `Page ${STATE.page} of ${Math.ceil(filtered.length / STATE.perPage)}`;
+      } else {
+        pagBar.classList.add('hidden');
+      }
+
+      container.innerHTML = slice.map((item, idx) => {
+        const globalIdx = STATE.files.indexOf(item);
+        const outName = getOutputFilename(item, globalIdx);
+        const statusBadge = item.status === 'done'
+          ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">✓ Ready • Score ${item.qualityScore}/10 • ${item.rejectionRisk} Risk</span>`
+          : item.status === 'processing'
+          ? `<span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 text-[10px] font-bold animate-pulse">Analyzing...</span>`
+          : item.status === 'error'
+          ? `<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 text-[10px] font-bold">Error: ${item.errorMsg}</span>`
+          : `<span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 text-[10px] font-bold">Queued</span>`;
+
+        const chips = item.keywords.map((kw, kIdx) =>
+          `<span class="kw-chip ${kIdx < 10 ? 'top10' : ''}">${kw} <button onclick="removeKeyword('${item.id}', ${kIdx})" class="text-zinc-500 hover:text-rose-400 ml-0.5">×</button></span>`
+        ).join('');
+
+        return `
+        <div class="p-4 rounded-xl bg-[#121217] border border-[#22222c] flex gap-4">
+          <div class="w-40 shrink-0 space-y-2">
+            <div class="w-40 h-28 rounded-lg bg-[#0a0a0d] border border-[#222229] overflow-hidden flex items-center justify-center">
+              ${item.thumb ? `<img src="${item.thumb}" class="w-full h-full object-cover">` : `<span class="text-[10px] text-zinc-500 mono">${item.origName.split('.').pop().toUpperCase()}</span>`}
+            </div>
+            <div class="text-[10px] text-zinc-400 truncate mono" title="${outName}">→ ${outName}</div>
+            <div class="flex gap-1.5">
+              <button onclick="regenerateOne('${item.id}')" class="flex-1 py-1 rounded bg-[#1a6dff]/20 hover:bg-[#1a6dff] border border-[#1a6dff]/40 text-[10px] font-bold text-blue-300 hover:text-white transition">${item.status === 'done' ? '↻ Re-Run' : '⚡ Run Single'}</button>
+              <button onclick="removeFile('${item.id}')" class="px-2 py-1 rounded bg-rose-500/10 text-rose-400 text-[10px] font-bold">✕</button>
+            </div>
+          </div>
+
+          <div class="flex-1 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-zinc-300 truncate max-w-[260px]">${item.origName}</span>
+                ${statusBadge}
+              </div>
+              <span class="text-[10px] text-zinc-500 mono">${item.keywords.length} tags • ${item.title.length} chars</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[9px] font-bold text-zinc-400 uppercase">SEO Title (${item.title.length} chars)</label>
+                  <button onclick="copyText('${item.id}','title')" class="text-[9px] font-bold text-blue-400 hover:text-blue-300">Copy</button>
+                </div>
+                <textarea rows="2" onchange="updateField('${item.id}','title',this.value)" class="w-full bg-[#0a0a0d] border border-[#222229] focus:border-blue-500 rounded-lg px-2.5 py-1.5 text-xs text-white resize-none">${escapeHtml(item.title)}</textarea>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[9px] font-bold text-zinc-400 uppercase">SEO Description (${item.description.length} chars)</label>
+                  <button onclick="copyText('${item.id}','description')" class="text-[9px] font-bold text-blue-400 hover:text-blue-300">Copy</button>
+                </div>
+                <textarea rows="2" onchange="updateField('${item.id}','description',this.value)" class="w-full bg-[#0a0a0d] border border-[#222229] focus:border-blue-500 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 resize-none">${escapeHtml(item.description)}</textarea>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[9px] font-bold text-zinc-400 uppercase">Keywords (Green = Top 10 Priority)</label>
+                <button onclick="copyText('${item.id}','keywords')" class="text-[9px] font-bold text-emerald-400 hover:text-emerald-300">Copy All Tags</button>
+              </div>
+              <div class="p-2 rounded-lg bg-[#0a0a0d] border border-[#222229] flex flex-wrap gap-1.5 min-h-[38px]">
+                ${chips || '<span class="text-[11px] text-zinc-600">Keywords will appear after generation...</span>'}
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function copyText(id, field) {
+      const f = STATE.files.find(x => x.id === id);
+      if (!f) return;
+      const val = field === 'keywords' ? f.keywords.join(', ') : (f[field] || '');
+      navigator.clipboard.writeText(val);
+      showToast(`Copied ${field}!`);
+    }
+
+    function updateField(id, field, val) {
+      const f = STATE.files.find(x => x.id === id);
+      if (f) { f[field] = val; renderCards(); }
+    }
+
+    function removeKeyword(id, kIdx) {
+      const f = STATE.files.find(x => x.id === id);
+      if (f) { f.keywords.splice(kIdx, 1); renderCards(); }
+    }
+
+    async function regenerateOne(id) {
+      if (!STATE.apiKeys.length) { openModal('configModal'); return; }
+      const f = STATE.files.find(x => x.id === id);
+      if (f) {
+        await processSingleItem(f);
+        updateCounters();
+        renderCards();
+        if (f.status === 'done') openExportChoiceModal();
+      }
+    }
+
+    function removeFile(id) {
+      STATE.files = STATE.files.filter(x => x.id !== id);
+      updateCounters();
+      if (!STATE.files.length) {
+        document.getElementById('emptyDropzoneWrapper').classList.remove('hidden');
+        document.getElementById('batchWorkspace').classList.add('hidden');
+      } else {
+        renderCards();
+      }
+    }
+
+    function clearAllFiles() {
+      STATE.files = [];
+      updateCounters();
+      document.getElementById('emptyDropzoneWrapper').classList.remove('hidden');
+      document.getElementById('batchWorkspace').classList.add('hidden');
+    }
+
+    const ADOBE_CATEGORY_MAP = {
+      'animals': 1, 'buildings': 2, 'architecture': 2, 'business': 3, 'drinks': 4, 'food': 5,
+      'environment': 6, 'nature': 6, 'states of mind': 7, 'emotions': 7, 'graphic resources': 8,
+      'abstract': 8, 'backgrounds': 8, 'hobbies': 9, 'leisure': 9, 'industry': 10, 'landscapes': 11,
+      'lifestyle': 12, 'people': 13, 'plants': 14, 'flowers': 14, 'culture': 15, 'religion': 15,
+      'science': 16, 'social issues': 17, 'sports': 18, 'technology': 19, 'transport': 20, 'travel': 21
+    };
+
+    function mapAdobeCategoryId(catName) {
+      const lower = String(catName || '').toLowerCase();
+      for (const [k, id] of Object.entries(ADOBE_CATEGORY_MAP)) {
+        if (lower.includes(k)) return id;
+      }
+      return 8;
+    }
+
+    function buildCSVString() {
+      const done = STATE.files.filter(f => f.status === 'done');
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      let rows = [];
+
+      if (STATE.platform === 'Adobe Stock') {
+        rows.push('Filename,Title,Keywords,Category,Releases');
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          const catId = mapAdobeCategoryId(item.category);
+          rows.push([esc(getOutputFilename(item, idx)), esc(item.title.slice(0, 200)), esc(item.keywords.slice(0, 49).join(', ')), catId, ''].join(','));
+        });
+      } else if (STATE.platform === 'Shutterstock') {
+        rows.push('Filename,Description,Keywords,Categories,Editorial,Mature content,illustration');
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          const isIllus = /vector|illustration|3d|abstract|graphic/i.test(item.category + ' ' + item.origName) ? 'yes' : 'no';
+          rows.push([esc(getOutputFilename(item, idx)), esc(item.description.slice(0, 200)), esc(item.keywords.slice(0, 50).join(',')), esc(item.category), 'no', 'no', isIllus].join(','));
+        });
+      } else if (STATE.platform === 'Freepik') {
+        rows.push('File name,Title,Keywords,Prompt,Model');
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          rows.push([esc(getOutputFilename(item, idx)), esc(item.title.slice(0, 100)), esc(item.keywords.slice(0, 50).join(',')), esc(item.description), ''].join(','));
+        });
+      } else if (STATE.platform === 'Dreamstime') {
+        // Official Dreamstime CSV Uploader format
+        rows.push('Filename,Image Name,Description,Category 1,Category 2,Category 3,Keywords,Free,W-EL,P-EL,SR-EL,SR-Price,Editorial,MR doc Ids,Pr Docs');
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          rows.push([esc(getOutputFilename(item, idx)), esc(item.title.slice(0, 120)), esc(item.description.slice(0, 250)), esc(item.category), '', '', esc(item.keywords.slice(0, 50).join(', ')), '0', '1', '1', '0', '0', '0', '', ''].join(','));
+        });
+      } else if (STATE.platform === 'iStock / Getty') {
+        // Official iStock / Getty ESP CSV format
+        rows.push('file name,created date,description,country,brief code,title,keywords');
+        const today = new Date().toISOString().slice(0, 10);
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          rows.push([esc(getOutputFilename(item, idx)), today, esc(item.description), '', '', esc(item.title), esc(item.keywords.slice(0, 50).join(', '))].join(','));
+        });
+      } else if (STATE.platform === 'Depositphotos') {
+        // Official Depositphotos CSV format
+        rows.push('Filename,Title,Description,Keywords,Category,Editorial,Nudity');
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.slice(0, 50).join(',')), esc(item.category), 'no', 'no'].join(','));
+        });
+      } else if (STATE.platform === '123RF') {
+        // Official 123RF CSV format
+        rows.push('oldfilename,title,description,keywords,country');
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.slice(0, 50).join(', ')), ''].join(','));
+        });
+      } else if (STATE.platform === 'Pond5') {
+        rows.push('OriginalFilename,Title,Description,Keywords,Category,Copyright');
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(',')), esc(item.category), ''].join(','));
+        });
+      } else if (STATE.platform === 'Vecteezy') {
+        rows.push('Filename,Title,Description,Keywords,License');
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(',')), 'Pro'].join(','));
+        });
+      } else if (STATE.platform === 'Motion Array') {
+        rows.push('Filename,Title,Description,Tags,Category');
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(', ')), esc(item.category)].join(','));
+        });
+      } else {
+        // Normal (All Sites / Universal) - works across all stock portals
+        rows.push('Filename,Title,Description,Keywords,Category');
+        done.forEach(item => {
+          const idx = STATE.files.indexOf(item);
+          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(', ')), esc(item.category)].join(','));
+        });
+      }
+      return rows.join('\n');
+    }
+
+    function exportCSV() {
+      const done = STATE.files.filter(f => f.status === 'done');
+      if (!done.length) { showToast('Generate metadata first before exporting CSV.'); return; }
+      const csv = buildCSVString();
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `MetaForge_${STATE.platform.replace(/\s+/g,'_')}_${Date.now()}.csv`;
+      a.click();
+      showToast('Platform CSV downloaded!');
+    }
+
+    function encodeUtf16LE(str) {
+      const s = String(str || '') + '\0';
+      const buf = new Uint8Array(s.length * 2);
+      for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        buf[i * 2] = code & 0xFF;
+        buf[i * 2 + 1] = (code >> 8) & 0xFF;
+      }
+      return buf;
+    }
+
+    function buildExifApp1Segment(title, description, keywords) {
+      const enc = new TextEncoder();
+      const asciiDesc = enc.encode(String(description || title || '') + '\0');
+      const xpTitle = encodeUtf16LE(title || '');
+      const xpComment = encodeUtf16LE(description || '');
+      const xpKeywords = encodeUtf16LE((keywords || []).join(';'));
+      const xpSubject = encodeUtf16LE(title || '');
+
+      const entries = [
+        { tag: 0x010E, type: 2, data: asciiDesc },  // ImageDescription
+        { tag: 0x9C9B, type: 1, data: xpTitle },    // XPTitle
+        { tag: 0x9C9C, type: 1, data: xpComment },  // XPComment
+        { tag: 0x9C9E, type: 1, data: xpKeywords }, // XPKeywords
+        { tag: 0x9C9F, type: 1, data: xpSubject }   // XPSubject
+      ];
+
+      const headerSize = 8;
+      const ifdSize = 2 + entries.length * 12 + 4;
+      let dataOffset = headerSize + ifdSize;
+      let totalDataBytes = 0;
+      entries.forEach(e => { totalDataBytes += e.data.length + (e.data.length % 2); });
+
+      const tiff = new Uint8Array(dataOffset + totalDataBytes);
+      const view = new DataView(tiff.buffer);
+      tiff[0] = 0x49; tiff[1] = 0x49;
+      view.setUint16(2, 42, true);
+      view.setUint32(4, 8, true);
+
+      view.setUint16(8, entries.length, true);
+      let cursor = 10;
+      let valPos = dataOffset;
+
+      for (const e of entries) {
+        view.setUint16(cursor, e.tag, true);
+        view.setUint16(cursor + 2, e.type, true);
+        view.setUint32(cursor + 4, e.data.length, true);
+        if (e.data.length <= 4) {
+          for (let j = 0; j < e.data.length; j++) tiff[cursor + 8 + j] = e.data[j];
+        } else {
+          view.setUint32(cursor + 8, valPos, true);
+          tiff.set(e.data, valPos);
+          valPos += e.data.length + (e.data.length % 2);
+        }
+        cursor += 12;
+      }
+      view.setUint32(cursor, 0, true);
+
+      const exifPrefix = enc.encode('Exif\0\0');
+      const payloadLen = 2 + exifPrefix.length + tiff.length;
+      const seg = new Uint8Array(2 + payloadLen);
+      seg[0] = 0xFF; seg[1] = 0xE1;
+      seg[2] = (payloadLen >> 8) & 0xFF;
+      seg[3] = payloadLen & 0xFF;
+      seg.set(exifPrefix, 4);
+      seg.set(tiff, 4 + exifPrefix.length);
+      return seg;
+    }
+
+    function buildIptcApp13Segment(title, description, keywords) {
+      const enc = new TextEncoder();
+      const datasets = [];
+      const addRec = (rec, ds, str) => {
+        const b = enc.encode(String(str || '').slice(0, 250));
+        const recArr = new Uint8Array(5 + b.length);
+        recArr[0] = 0x1C; recArr[1] = rec; recArr[2] = ds;
+        recArr[3] = (b.length >> 8) & 0xFF;
+        recArr[4] = b.length & 0xFF;
+        recArr.set(b, 5);
+        datasets.push(recArr);
+      };
+      addRec(2, 0, '\x00\x04');
+      if (title) addRec(2, 5, title);
+      if (title) addRec(2, 105, title);
+      if (description) addRec(2, 120, description);
+      for (const kw of (keywords || []).slice(0, 50)) {
+        if (kw) addRec(2, 25, kw);
+      }
+
+      const iptcLen = datasets.reduce((a, b) => a + b.length, 0);
+      const iptcBlock = new Uint8Array(iptcLen);
+      let off = 0;
+      for (const d of datasets) { iptcBlock.set(d, off); off += d.length; }
+
+      const psHeader = enc.encode('Photoshop 3.0\0');
+      const bimHeader = new Uint8Array(12);
+      bimHeader.set(enc.encode('8BIM'), 0);
+      bimHeader[4] = 0x04; bimHeader[5] = 0x04;
+      bimHeader[6] = 0x00; bimHeader[7] = 0x00;
+      bimHeader[8] = (iptcLen >> 24) & 0xFF;
+      bimHeader[9] = (iptcLen >> 16) & 0xFF;
+      bimHeader[10] = (iptcLen >> 8) & 0xFF;
+      bimHeader[11] = iptcLen & 0xFF;
+
+      const pad = iptcLen % 2;
+      const payloadLen = 2 + psHeader.length + bimHeader.length + iptcLen + pad;
+      if (payloadLen > 65533) return new Uint8Array(0);
+
+      const seg = new Uint8Array(2 + payloadLen);
+      seg[0] = 0xFF; seg[1] = 0xED;
+      seg[2] = (payloadLen >> 8) & 0xFF;
+      seg[3] = payloadLen & 0xFF;
+      let p = 4;
+      seg.set(psHeader, p); p += psHeader.length;
+      seg.set(bimHeader, p); p += bimHeader.length;
+      seg.set(iptcBlock, p);
+      return seg;
+    }
+
+    function buildXmpPacket(title, description, keywords) {
+      const escXml = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      const kwItems = (keywords || []).map(k => `<rdf:li>${escXml(k)}</rdf:li>`).join('');
+      return `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:Iptc4xmpCore="http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">${escXml(title)}</rdf:li></rdf:Alt></dc:title>
+   <dc:description><rdf:Alt><rdf:li xml:lang="x-default">${escXml(description)}</rdf:li></rdf:Alt></dc:description>
+   <dc:subject><rdf:Bag>${kwItems}</rdf:Bag></dc:subject>
+   <photoshop:Headline>${escXml(title)}</photoshop:Headline>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>`;
+    }
+
+    function buildXmpApp1Segment(xmpXml) {
+      const headerStr = 'http://ns.adobe.com/xap/1.0/\0';
+      const encoder = new TextEncoder();
+      const headerBytes = encoder.encode(headerStr);
+      const xmlBytes = encoder.encode(xmpXml);
+      const payloadLen = headerBytes.length + xmlBytes.length + 2;
+      if (payloadLen > 65533) return new Uint8Array(0);
+      const app1 = new Uint8Array(2 + payloadLen);
+      app1[0] = 0xFF; app1[1] = 0xE1;
+      app1[2] = (payloadLen >> 8) & 0xFF;
+      app1[3] = payloadLen & 0xFF;
+      app1.set(headerBytes, 4);
+      app1.set(xmlBytes, 4 + headerBytes.length);
+      return app1;
+    }
+
+    function stripExistingMetadataSegments(jpegBytes) {
+      const chunks = [jpegBytes.subarray(0, 2)];
+      let pos = 2;
+      while (pos + 4 <= jpegBytes.length) {
+        if (jpegBytes[pos] !== 0xFF) break;
+        const marker = jpegBytes[pos + 1];
+        if (marker === 0xDA || marker === 0xD9) {
+          chunks.push(jpegBytes.subarray(pos));
+          pos = jpegBytes.length;
+          break;
+        }
+        const segLen = (jpegBytes[pos + 2] << 8) | jpegBytes[pos + 3];
+        const totalSegBytes = 2 + segLen;
+        if (pos + totalSegBytes > jpegBytes.length) {
+          chunks.push(jpegBytes.subarray(pos));
+          break;
+        }
+        if (marker !== 0xE1 && marker !== 0xED) {
+          chunks.push(jpegBytes.subarray(pos, pos + totalSegBytes));
+        }
+        pos += totalSegBytes;
+      }
+      const total = chunks.reduce((acc, c) => acc + c.length, 0);
+      const cleaned = new Uint8Array(total);
+      let offset = 0;
+      for (const c of chunks) { cleaned.set(c, offset); offset += c.length; }
+      return cleaned;
+    }
+
+    function convertImageToJpegBuffer(file) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0);
+            canvas.toBlob(async blob => {
+              if (blob) resolve(await blob.arrayBuffer());
+              else resolve(null);
+            }, 'image/jpeg', 0.96);
+          };
+          img.onerror = () => resolve(null);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function injectMetadataIntoPng(arrayBuffer, title, description, keywords) {
+      const bytes = new Uint8Array(arrayBuffer);
+      if (bytes.length < 16 || bytes[0] !== 0x89 || bytes[1] !== 0x50) return arrayBuffer;
+      const enc = new TextEncoder();
+      const xmpXml = buildXmpPacket(title, description, keywords);
+      const makeChunk = (typeStr, dataBytes) => {
+        const typeBytes = enc.encode(typeStr);
+        const chunk = new Uint8Array(12 + dataBytes.length);
+        const dv = new DataView(chunk.buffer);
+        dv.setUint32(0, dataBytes.length, false);
+        chunk.set(typeBytes, 4);
+        chunk.set(dataBytes, 8);
+        let crc = 0xFFFFFFFF;
+        for (let i = 4; i < 8 + dataBytes.length; i++) {
+          crc ^= chunk[i];
+          for (let k = 0; k < 8; k++) crc = (crc & 1) ? (0xEDB88320 ^ (crc >>> 1)) : (crc >>> 1);
+        }
+        dv.setUint32(8 + dataBytes.length, (crc ^ 0xFFFFFFFF) >>> 0, false);
+        return chunk;
+      };
+      const itxtHeader = enc.encode('XML:com.adobe.xmp\0\0\0\0\0');
+      const xmpBytes = enc.encode(xmpXml);
+      const itxtData = new Uint8Array(itxtHeader.length + xmpBytes.length);
+      itxtData.set(itxtHeader, 0);
+      itxtData.set(xmpBytes, itxtHeader.length);
+      const itxtChunk = makeChunk('iTXt', itxtData);
+
+      const insertAt = 33;
+      const out = new Uint8Array(bytes.length + itxtChunk.length);
+      out.set(bytes.subarray(0, insertAt), 0);
+      out.set(itxtChunk, insertAt);
+      out.set(bytes.subarray(insertAt), insertAt + itxtChunk.length);
+      return out.buffer;
+    }
+
+    async function embedAllZip() {
+      const done = STATE.files.filter(f => f.status === 'done');
+      if (!done.length) { showToast('No processed files to embed.'); return; }
+      const zip = new JSZip();
+      for (const item of done) {
+        const idx = STATE.files.indexOf(item);
+        const outName = getOutputFilename(item, idx);
+        let buf = await item.file.arrayBuffer();
+        const isJpegTarget = /\.jpe?g$/i.test(outName) || item.file.type === 'image/jpeg';
+        const isPngTarget = /\.png$/i.test(outName) && item.file.type === 'image/png';
+
+        if (isJpegTarget) {
+          const rawCheck = new Uint8Array(buf);
+          if (rawCheck.length < 2 || rawCheck[0] !== 0xFF || rawCheck[1] !== 0xD8) {
+            const converted = await convertImageToJpegBuffer(item.file);
+            if (converted) buf = converted;
+          }
+          const cleaned = stripExistingMetadataSegments(new Uint8Array(buf));
+          const exifSeg = buildExifApp1Segment(item.title, item.description, item.keywords);
+          const iptcSeg = buildIptcApp13Segment(item.title, item.description, item.keywords);
+          const xmpSeg = buildXmpApp1Segment(buildXmpPacket(item.title, item.description, item.keywords));
+
+          const merged = new Uint8Array(2 + exifSeg.length + iptcSeg.length + xmpSeg.length + (cleaned.length - 2));
+          let p = 0;
+          merged.set(cleaned.subarray(0, 2), p); p += 2;
+          merged.set(exifSeg, p); p += exifSeg.length;
+          merged.set(iptcSeg, p); p += iptcSeg.length;
+          merged.set(xmpSeg, p); p += xmpSeg.length;
+          merged.set(cleaned.subarray(2), p);
+          buf = merged.buffer;
+        } else if (isPngTarget) {
+          buf = injectMetadataIntoPng(buf, item.title, item.description, item.keywords);
+        }
+        // Only add the embedded media file to ZIP (NO CSV included!)
+        zip.file(outName, buf);
+      }
+      const content = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(content);
+      a.download = `MetaForge_Embedded_Files_${Date.now()}.zip`;
+      a.click();
+      showToast('Embedded Metadata Files (ZIP) downloaded — No CSV!');
+    }
+
+    async function downloadRenamedBundleZip() {
+      await embedAllZip();
+    }
+
+    function savePresetPrompt() {
+      const name = prompt('Enter preset name:');
+      if (!name) return;
+      const presets = JSON.parse(localStorage.getItem('mf_presets') || '{}');
+      presets[name] = {
+        platform: STATE.platform,
+        tagsCount: document.getElementById('tagsCount').value,
+        titleLen: document.getElementById('titleLen').value,
+        descLen: document.getElementById('descLen').value,
+        prefix: document.getElementById('prefixInput').value,
+        suffix: document.getElementById('suffixInput').value,
+        negTitle: document.getElementById('negTitleWords').value,
+        negKw: document.getElementById('negKeywords').value,
+        inst: document.getElementById('customInstructions').value
+      };
+      localStorage.setItem('mf_presets', JSON.stringify(presets));
+      refreshPresetsDropdown();
+      showToast(`Preset "${name}" saved!`);
+    }
+
+    function refreshPresetsDropdown() {
+      const sel = document.getElementById('presetSelect');
+      const presets = JSON.parse(localStorage.getItem('mf_presets') || '{}');
+      sel.innerHTML = '<option value="">Load Preset...</option>' + Object.keys(presets).map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+    }
+
+    function loadSelectedPreset() {
+      const name = document.getElementById('presetSelect').value;
+      if (!name) return;
+      const presets = JSON.parse(localStorage.getItem('mf_presets') || '{}');
+      const p = presets[name];
+      if (!p) return;
+      document.getElementById('tagsCount').value = p.tagsCount;
+      document.getElementById('tagsCountVal').textContent = p.tagsCount;
+      document.getElementById('titleLen').value = p.titleLen;
+      document.getElementById('titleLenVal').textContent = p.titleLen;
+      document.getElementById('descLen').value = p.descLen;
+      document.getElementById('descLenVal').textContent = p.descLen;
+      document.getElementById('prefixInput').value = p.prefix || '';
+      document.getElementById('suffixInput').value = p.suffix || '';
+      document.getElementById('negTitleWords').value = p.negTitle || '';
+      document.getElementById('negKeywords').value = p.negKw || '';
+      document.getElementById('customInstructions').value = p.inst || '';
+      showToast(`Loaded preset "${name}"`);
+    }
+
+    function deleteSelectedPreset() {
+      const name = document.getElementById('presetSelect').value;
+      if (!name) return;
+      const presets = JSON.parse(localStorage.getItem('mf_presets') || '{}');
+      delete presets[name];
+      localStorage.setItem('mf_presets', JSON.stringify(presets));
+      refreshPresetsDropdown();
+      showToast(`Deleted preset "${name}"`);
+    }
+
+    function saveHistorySnapshot() {
+      const done = STATE.files.filter(f => f.status === 'done');
+      if (!done.length) return;
+      const hist = JSON.parse(localStorage.getItem('mf_history') || '[]');
+      hist.unshift({
+        time: new Date().toLocaleString(),
+        platform: STATE.platform,
+        count: done.length,
+        sample: done[0].title
+      });
+      localStorage.setItem('mf_history', JSON.stringify(hist.slice(0, 20)));
+    }
+
+    function openHistoryDrawer() {
+      const hist = JSON.parse(localStorage.getItem('mf_history') || '[]');
+      const list = document.getElementById('historyList');
+      list.innerHTML = hist.length
+        ? hist.map(h => `<div class="p-3 rounded-xl bg-[#16161d] border border-[#242430]"><div class="font-bold text-white">${h.platform} • ${h.count} files</div><div class="text-[10px] text-zinc-500 mt-0.5">${h.time}</div><div class="text-[11px] text-zinc-300 truncate mt-1">${escapeHtml(h.sample)}</div></div>`).join('')
+        : '<div class="text-center py-8 text-zinc-500">No batch history yet.</div>';
+      document.getElementById('historyDrawer').classList.remove('hidden');
+    }
+
+    function closeHistoryDrawer() { document.getElementById('historyDrawer').classList.add('hidden'); }
+    function clearHistory() { localStorage.removeItem('mf_history'); openHistoryDrawer(); }
+
+    init();
+  </script>
+</body>
+</html>
