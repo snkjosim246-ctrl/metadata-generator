@@ -162,6 +162,45 @@
     }
     .kw-chip:hover { border-color: #4f46e5; }
   </style>
+
+  <style id="craftgrid-same-system-metadata">
+    /* CraftGrid layout language: white control sidebar, pale workspace, dark export actions. */
+    :root{--bg-canvas:#e9edf2;--bg-header:#ffffff;--bg-sidebar:#ffffff;--bg-card:#ffffff;--bg-input:#ffffff;--border-subtle:#dbe1e9;--border-strong:#c6d0dc;--accent-blue:#20242c;--accent-blue-hover:#20242c;}
+    body{background:#e9edf2!important;color:#20242c!important;}
+    body>header{background:#ffffff!important;border-bottom-color:#dbe1e9!important;}
+    #leftSidebar{background:#ffffff!important;border-right-color:#dbe1e9!important;color:#26303d;}
+    main{background:#edf0f4!important;}
+    #leftSidebar [class*="text-white"],main [class*="text-white"]{color:#20242c!important;}
+    #leftSidebar [class*="text-zinc-300"],main [class*="text-zinc-300"],
+    #leftSidebar [class*="text-zinc-400"],main [class*="text-zinc-400"]{color:#4d5a6a!important;}
+    #leftSidebar [class*="text-zinc-500"],main [class*="text-zinc-500"]{color:#687586!important;}
+    [class*="bg-[#09090c]"],[class*="bg-[#0a0a0d]"],[class*="bg-[#0c0c0f]"],
+    [class*="bg-[#121217]"],[class*="bg-[#15151c]"],[class*="bg-[#16161b]"],[class*="bg-[#16161c]"],
+    [class*="bg-[#18181f]"],[class*="bg-[#1a1a22]"],[class*="bg-[#1c1c24]"],[class*="bg-[#1e1e26]"],
+    [class*="bg-[#1e1e28]"],[class*="bg-[#252530]"],[class*="bg-[#2a2a38]"]{
+      background-color:#ffffff!important;border-color:#dbe1e9!important;
+    }
+    input,select,textarea{background-color:#ffffff!important;color:#20242c!important;border-color:#ccd4df!important;}
+    input::placeholder,textarea::placeholder{color:#8491a3!important;}
+    .dropzone-box{background:#ffffff;border-color:#bfc9d6;box-shadow:0 12px 30px rgba(31,41,55,.07);}
+    .dropzone-box:hover,.dropzone-box.dragover{background:#f6f7f9;border-color:#20242c;}
+    .kw-chip{background:#eef1f5;border-color:#dbe1e9;color:#394454;}
+    .kw-chip.top10{background:rgba(6,118,71,.1);border-color:rgba(6,118,71,.35);color:#067647;}
+    #modeBatchBtn{background:#20242c!important;color:#ffffff!important;}
+    #generateBtn{background:#20242c!important;color:#ffffff!important;box-shadow:0 8px 20px rgba(23,26,33,.18)!important;}
+    #batchWorkspace button[onclick="exportCSV()"],
+    #batchWorkspace button[onclick="embedAllZip()"],
+    #batchWorkspace button[onclick="downloadRenamedBundleZip()"]{
+      background:#20242c!important;color:#ffffff!important;border-color:#20242c!important;border-radius:9px!important;min-height:38px;
+    }
+    .cg-export-block{border:2px solid #20242c!important;background:#ffffff!important;box-shadow:0 12px 28px rgba(31,41,55,.09);flex-wrap:wrap;}
+    .cg-export-title{flex:0 0 100%;font-size:11px;font-weight:900;letter-spacing:.12em;color:#171a21;text-transform:uppercase;}
+    body>header [class*="text-white"]{color:#20242c!important;}
+    body>header [class*="text-indigo-300"]{color:#394454!important;}
+    #progressBarBox{background:#ffffff!important;}
+    #progressFill{background:#20242c!important;}
+    [id$="Modal"] [class*="bg-[#16161b]"],[id$="Modal"] [class*="bg-[#121217]"]{background-color:#ffffff!important;}
+  </style>
 <body class="flex flex-col min-h-screen select-none">
 
   <!-- TOP COMMAND HEADER -->
@@ -1852,5 +1891,20 @@ Custom rules: ${customInst || 'None'}.`;
 
     init();
   </script>
+
+<script id="craftgrid-metadata-export-enhancer">
+(function(){
+  function tag(){
+    var b=document.querySelector('#batchWorkspace button[onclick="exportCSV()"]'); if(!b) return;
+    var bar=b.closest('div.p-3'); if(!bar) return;
+    bar.classList.add('cg-export-block');
+    if(!bar.querySelector('.cg-export-title')){
+      var t=document.createElement('div'); t.className='cg-export-title'; t.textContent='Export'; bar.insertBefore(t,bar.firstChild);
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tag); else tag();
+  if(window.MutationObserver) new MutationObserver(tag).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
