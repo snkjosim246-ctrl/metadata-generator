@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" >
-  <meta name="viewport" content="width=1280, initial-scale=0.32, minimum-scale=0.2, maximum-scale=3.0, user-scalable=yes" >
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" >
   <title data-id="th-modified">MetaForge - AI Keyword & Title Studio (V3.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -207,6 +207,107 @@
     #paginationBar .pag-next{background:#067647!important;color:#ffffff!important;border:1px solid #067647!important;border-radius:10px;padding:8px 22px;font-size:12px;font-weight:800;box-shadow:0 6px 16px rgba(6,118,71,.28);}
     #paginationBar .pag-prev{background:#ffffff!important;color:#20242c!important;border:1px solid #ccd4df!important;border-radius:10px;padding:8px 16px;font-size:12px;font-weight:700;}
   </style>
+  <style id="professional-day-night">
+    /* Professional Day / Night themes (Jasim, 2026-12-11). Day = clean
+       light studio, Night = true black professional studio. Choice is
+       remembered; first visit follows the phone system preference. */
+    html,body{min-width:0!important;font-size:15px;}
+    svg{width:20px;height:20px;flex:none;}
+    body{transition:background .2s ease,color .2s ease;}
+    button{min-height:40px;}
+    .theme-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:14px;}
+    .theme-seg button{border-radius:10px;font-size:14px;font-weight:800;padding:10px 6px;border:1px solid transparent;cursor:pointer;}
+    #restoreBanner{border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55;}
+    #restoreBanner button{border-radius:10px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;}
+    .pro-panel{border-radius:14px;padding:14px;font-size:13px;line-height:1.55;}
+    .pro-panel h4{font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;}
+    .pro-panel button{border-radius:10px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;width:100%;}
+    #validationReport{font-size:13.5px;line-height:1.6;max-height:46vh;overflow:auto;text-align:left;}
+    #validationReport li{margin:4px 0;}
+    /* DAY */
+    body[data-theme="day"]{background:#e9edf2!important;color:#1c2530!important;}
+    body[data-theme="day"] .theme-seg{background:#eef1f5;border:1px solid #d5dde7;}
+    body[data-theme="day"] .theme-seg button{color:#526174;background:transparent;}
+    body[data-theme="day"] .theme-seg button.active{background:#ffffff;color:#111827;border-color:#cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.10);}
+    body[data-theme="day"] #restoreBanner{background:#fff7e6;border:1.5px solid #e5a100;color:#5b4300;}
+    body[data-theme="day"] #restoreBanner .rb-main{background:#111827;color:#fff;border:1px solid #111827;}
+    body[data-theme="day"] #restoreBanner .rb-ghost{background:#fff;color:#7a2e0e;border:1px solid #e5a100;}
+    body[data-theme="day"] .pro-panel{background:#f7f9fc;border:1.5px solid #d5dde7;color:#334155;}
+    body[data-theme="day"] .pro-panel button{background:#067647;color:#fff;border:1px solid #067647;}
+    body[data-theme="day"] .pro-panel button.secondary{background:#fff;color:#067647;}
+    /* NIGHT (black) */
+    body[data-theme="night"]{background:#000000!important;color:#eef2f7!important;}
+    body[data-theme="night"]>header{background:#05070b!important;border-bottom-color:#1e293b!important;}
+    body[data-theme="night"] #leftSidebar{background:#070b12!important;border-right-color:#1e293b!important;color:#dbe4f0;}
+    body[data-theme="night"] main{background:#000000!important;}
+    body[data-theme="night"] #leftSidebar [class*="text-white"],body[data-theme="night"] main [class*="text-white"],
+    body[data-theme="night"]>header [class*="text-white"]{color:#f4f7fb!important;}
+    body[data-theme="night"] #leftSidebar [class*="text-zinc-200"],body[data-theme="night"] main [class*="text-zinc-200"],
+    body[data-theme="night"] #leftSidebar [class*="text-zinc-300"],body[data-theme="night"] main [class*="text-zinc-300"]{color:#d7e0ec!important;}
+    body[data-theme="night"] #leftSidebar [class*="text-zinc-400"],body[data-theme="night"] main [class*="text-zinc-400"]{color:#a9b7c9!important;}
+    body[data-theme="night"] #leftSidebar [class*="text-zinc-500"],body[data-theme="night"] main [class*="text-zinc-500"],
+    body[data-theme="night"] #leftSidebar [class*="text-zinc-600"],body[data-theme="night"] main [class*="text-zinc-600"]{color:#8494ab!important;}
+    body[data-theme="night"] [class*="bg-[#09090c]"],body[data-theme="night"] [class*="bg-[#0a0a0d]"],
+    body[data-theme="night"] [class*="bg-[#0c0c0f]"],body[data-theme="night"] [class*="bg-[#101016]"],
+    body[data-theme="night"] [class*="bg-[#121217]"],body[data-theme="night"] [class*="bg-[#131318]"],
+    body[data-theme="night"] [class*="bg-[#131319]"],body[data-theme="night"] [class*="bg-[#15151c]"],
+    body[data-theme="night"] [class*="bg-[#16161b]"],body[data-theme="night"] [class*="bg-[#16161c]"],
+    body[data-theme="night"] [class*="bg-[#16161d]"],body[data-theme="night"] [class*="bg-[#171720]"],
+    body[data-theme="night"] [class*="bg-[#18181f]"],body[data-theme="night"] [class*="bg-[#1a1a22]"],
+    body[data-theme="night"] [class*="bg-[#1c1c24]"],body[data-theme="night"] [class*="bg-[#1d1d26]"],
+    body[data-theme="night"] [class*="bg-[#1e1e26]"],body[data-theme="night"] [class*="bg-[#1e1e28]"],
+    body[data-theme="night"] [class*="bg-[#22222b]"],body[data-theme="night"] [class*="bg-[#252530]"],
+    body[data-theme="night"] [class*="bg-[#2a2a38]"],body[data-theme="night"] [class*="bg-[#111116]"]{
+      background-color:#0b111c!important;border-color:#243044!important;}
+    body[data-theme="night"] input,body[data-theme="night"] select,body[data-theme="night"] textarea{
+      background-color:#070d16!important;color:#eef2f7!important;border-color:#2a3a52!important;}
+    body[data-theme="night"] input::placeholder,body[data-theme="night"] textarea::placeholder{color:#71839c!important;}
+    body[data-theme="night"] .dropzone-box{background:#050a12;border-color:#2a3a52;box-shadow:none;}
+    body[data-theme="night"] .dropzone-box:hover,body[data-theme="night"] .dropzone-box.dragover{background:#0a1424;border-color:#38bdf8;}
+    body[data-theme="night"] .kw-chip{background:#101a29;border-color:#2a3a52;color:#d7e0ec;}
+    body[data-theme="night"] .kw-chip.top10{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.5);color:#6ee7b7;}
+    body[data-theme="night"] .platform-btn,body[data-theme="night"] .ext-btn{background:#0a111d;border-color:#243044;color:#a9b7c9;}
+    body[data-theme="night"] .platform-btn:hover,body[data-theme="night"] .ext-btn:hover{color:#fff;border-color:#3b82f6;}
+    body[data-theme="night"] .platform-btn.active,body[data-theme="night"] .ext-btn.active{background:#1a6dff;border-color:#3b82f6;color:#fff;}
+    body[data-theme="night"] #generateBtn{background:#067647!important;color:#fff!important;}
+    body[data-theme="night"] #modeBatchBtn{background:#1a6dff!important;color:#fff!important;}
+    body[data-theme="night"] .cg-export-block{background:#070d16!important;border-color:#2a3a52!important;box-shadow:none;}
+    body[data-theme="night"] .cg-export-title{color:#eef2f7;}
+    body[data-theme="night"] #progressBarBox{background:#0b111c!important;}
+    body[data-theme="night"] #progressFill{background:#10b981!important;}
+    body[data-theme="night"] #paginationBar .pag-prev{background:#0b111c!important;color:#eef2f7!important;border-color:#2a3a52!important;}
+    body[data-theme="night"] .theme-seg{background:#070d16;border:1px solid #243044;}
+    body[data-theme="night"] .theme-seg button{color:#8494ab;background:transparent;}
+    body[data-theme="night"] .theme-seg button.active{background:#16233a;color:#fff;border-color:#2a3a52;box-shadow:0 4px 14px rgba(0,0,0,.5);}
+    body[data-theme="night"] #restoreBanner{background:#1a1405;border:1.5px solid #b45309;color:#fde68a;}
+    body[data-theme="night"] #restoreBanner .rb-main{background:#f59e0b;color:#111827;border:1px solid #f59e0b;}
+    body[data-theme="night"] #restoreBanner .rb-ghost{background:transparent;color:#fca5a5;border:1px solid #b45309;}
+    body[data-theme="night"] .pro-panel{background:#070d16;border:1.5px solid #243044;color:#c3d0e0;}
+    body[data-theme="night"] .pro-panel button{background:#067647;color:#fff;border:1px solid #10b981;}
+    body[data-theme="night"] .pro-panel button.secondary{background:#0b111c;color:#6ee7b7;}
+    body[data-theme="night"] [id$="Modal"]>div,body[data-theme="night"] #historyDrawer>div{background:#070d16!important;border-color:#243044!important;color:#eef2f7;}
+    body[data-theme="night"] #toast{background:#067647!important;}
+    /* Responsive: phone 390px and tablet/desktop 1080px */
+    @media (max-width:900px){
+      body>div.flex{flex-direction:column;}
+      #leftSidebar{width:100%!important;border-right:none!important;}
+      #leftSidebar>div:first-child{max-height:none!important;overflow:visible!important;}
+      main{max-height:none!important;overflow:visible!important;}
+      #studioView{padding:14px!important;}
+      #dropzone{height:auto!important;min-height:340px;}
+      #cardsContainer>div{flex-direction:column;}
+      #cardsContainer .w-40{width:100%!important;}
+      #cardsContainer .grid-cols-2{grid-template-columns:1fr!important;}
+      header{height:auto!important;min-height:58px;flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px;}
+      #batchWorkspace .p-3{flex-wrap:wrap;}
+      #historyDrawer>div{width:100%!important;}
+    }
+    @media (min-width:901px) and (max-width:1180px){
+      #leftSidebar{width:300px!important;}
+      #studioView{padding:18px!important;}
+      #cardsContainer .grid-cols-2{grid-template-columns:1fr!important;}
+    }
+  </style>
 <body class="flex flex-col min-h-screen select-none">
 
   <!-- TOP COMMAND HEADER -->
@@ -268,17 +369,10 @@
     <aside id="leftSidebar" style="background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);" class="w-[330px] shrink-0 flex flex-col justify-between">
       <div class="p-3.5 space-y-4 overflow-y-auto max-h-[calc(100vh-106px)]">
 
-        <!-- 3-Segment Theme Switcher -->
-        <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#0a0a0d] border border-[#1f1f26]">
-          <button onclick="setTheme('slate', this)" class="theme-tab py-1.5 rounded-md flex items-center justify-center text-zinc-500 hover:text-zinc-300 transition" title="Slate Studio">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path></svg>
-          </button>
-          <button onclick="setTheme('default', this)" class="theme-tab py-1.5 rounded-md flex items-center justify-center bg-[#1e1e26] text-sky-400 border border-[#2f2f3d] transition" title="Obsidian Matte">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8m-4-4v4"></path></svg>
-          </button>
-          <button onclick="setTheme('oled', this)" class="theme-tab py-1.5 rounded-md flex items-center justify-center text-zinc-500 hover:text-zinc-300 transition" title="Pure OLED Black">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg>
-          </button>
+        <!-- Day / Night professional theme -->
+        <div class="theme-seg" role="group" aria-label="Theme">
+          <button id="themeDayBtn" onclick="setTheme('day')" title="Day theme">☀ Day</button>
+          <button id="themeNightBtn" onclick="setTheme('night')" title="Night black theme">☾ Night</button>
         </div>
 
         <!-- App Hub & Feedback 2-Column Tiles -->
@@ -456,6 +550,16 @@
             <textarea id="customInstructions" rows="2" placeholder="e.g. Focus on color names, suggest season based on lighting..." class="w-full bg-[#0c0c0f] border border-[#222229] rounded-lg p-2 text-[11px] text-zinc-200 focus:outline-none focus:border-blue-500 resize-none"></textarea>
           </div>
 
+          <!-- SHUTTERSTOCK ERROR CSV AUTO-FIX -->
+          <div class="pro-panel" id="errorCsvPanel">
+            <h4>Shutterstock Error CSV Fixer</h4>
+            <p>Upload the error CSV from Shutterstock. Categories are changed to official names, missing keywords/description are filled where possible, and a corrected CSV is ready to download.</p>
+            <input type="file" id="errorCsvInput" accept=".csv,text/csv" class="hidden" onchange="handleErrorCsvFile(this.files)">
+            <button onclick="document.getElementById('errorCsvInput').click()">Upload Error CSV</button>
+            <p id="errorCsvStatus" style="margin:8px 0 0;"></p>
+            <button id="errorCsvDownloadBtn" class="secondary hidden" style="margin-top:8px;" onclick="downloadFixedErrorCsv()">Download Fixed CSV</button>
+          </div>
+
           <!-- PRESETS BAR -->
           <div class="flex items-center gap-1.5 pt-1">
             <select id="presetSelect" onchange="loadSelectedPreset()" class="flex-1 bg-[#0c0c0f] border border-[#222229] rounded-md px-2 py-1.5 text-[11px] text-zinc-400 focus:outline-none">
@@ -484,6 +588,7 @@
 
       <!-- VIEW 1: STUDIO GENERATOR -->
       <div id="studioView" class="flex-1 flex flex-col p-6">
+        <div id="restoreBanner" class="hidden" style="margin-bottom:16px;"></div>
 
         <!-- Empty State Centered Dropzone (Matches Screenshot) -->
         <div id="emptyDropzoneWrapper" class="flex-1 flex items-center justify-center">
@@ -720,6 +825,21 @@
     </div>
   </div>
 
+  <!-- MODAL: PRE-EXPORT VALIDATION REPORT -->
+  <div id="validationModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-[#131318] border border-[#282834] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Export Check</h3>
+        <button onclick="closeModal('validationModal')" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div id="validationReport"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('validationModal')" class="px-4 py-2 rounded-lg bg-[#1d1d26] text-xs font-semibold text-zinc-300">Cancel</button>
+        <button id="validationDownloadBtn" onclick="confirmExportCSV()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Download CSV</button>
+      </div>
+    </div>
+  </div>
+
   <!-- HISTORY DRAWER -->
   <div id="historyDrawer" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex justify-end">
     <div class="w-[420px] h-full bg-[#111116] border-l border-[#24242e] p-5 flex flex-col justify-between">
@@ -756,7 +876,11 @@
       perPage: 50,
       isRunning: false,
       isPaused: false,
-      abortFlag: false
+      abortFlag: false,
+      theme: 'day',
+      wakeLockSentinel: null,
+      wakeLockWanted: false,
+      restoredCount: 0
     };
 
     const BANNED_WORDS = ['nike','adidas','apple','iphone','disney','marvel','cocacola','pepsi','gucci','rolex','4k','8k','hd','uhd','vector','eps','royalty free','copyright'];
@@ -809,6 +933,35 @@
       updatePlanUI();
       refreshPresetsDropdown();
       setupDragDrop();
+      initTheme();
+      ['imageType','tagsCount','titleLen','descLen','prefixInput','suffixInput','negTitleWords','negKeywords','customInstructions'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener('input', schedulePersistQueue); el.addEventListener('change', schedulePersistQueue); }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && STATE.wakeLockWanted) acquireWakeLock();
+        if (document.visibilityState === 'hidden') persistQueueNow();
+      });
+      window.addEventListener('pagehide', () => persistQueueNow());
+      restoreQueue();
+    }
+
+    /* ---------- Day / Night professional theme ---------- */
+    function initTheme() {
+      let saved = '';
+      try { saved = localStorage.getItem('mf_theme') || ''; } catch (e) {}
+      const system = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'night' : 'day';
+      applyTheme(saved === 'day' || saved === 'night' ? saved : system, false);
+    }
+    function applyTheme(mode, remember) {
+      STATE.theme = mode === 'night' ? 'night' : 'day';
+      document.body.dataset.theme = STATE.theme;
+      document.documentElement.classList.toggle('dark', STATE.theme === 'night');
+      const d = document.getElementById('themeDayBtn');
+      const n = document.getElementById('themeNightBtn');
+      if (d) d.classList.toggle('active', STATE.theme === 'day');
+      if (n) n.classList.toggle('active', STATE.theme === 'night');
+      if (remember !== false) { try { localStorage.setItem('mf_theme', STATE.theme); } catch (e) {} }
     }
 
     function showToast(msg) {
@@ -819,14 +972,9 @@
       t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
     }
 
-    function setTheme(mode, btn) {
-      document.body.classList.remove('theme-oled', 'theme-slate');
-      if (mode === 'oled') document.body.classList.add('theme-oled');
-      if (mode === 'slate') document.body.classList.add('theme-slate');
-      document.querySelectorAll('.theme-tab').forEach(b => {
-        b.className = 'theme-tab py-1.5 rounded-md flex items-center justify-center text-zinc-500 hover:text-zinc-300 transition';
-      });
-      btn.className = 'theme-tab py-1.5 rounded-md flex items-center justify-center bg-[#1e1e26] text-sky-400 border border-[#2f2f3d] transition';
+    function setTheme(mode) {
+      applyTheme(mode, true);
+      showToast(mode === 'night' ? 'Night black theme on.' : 'Day theme on.');
     }
 
     function switchView(view) {
@@ -931,7 +1079,7 @@
             applied.push(`keyword "${kw}" added`);
           }
         }
-        if (applied.length) { renderCards(); showToast('Refined — changed only: ' + applied.join('; ')); input.value = ''; }
+        if (applied.length) { renderCards(); schedulePersistQueue(); showToast('Refined — changed only: ' + applied.join('; ')); input.value = ''; }
         else showToast('Refine: nothing recognised. Try "remove word X", "shorter title", "add keyword Y" or "replace A with B".');
         return applied;
       }
@@ -949,6 +1097,7 @@
         bBtn.className = 'px-2.5 py-1 rounded-md text-[10px] font-bold text-zinc-400 hover:text-white transition';
         gBtn.innerHTML = '<span>⚡ Generate Next Single</span>';
       }
+      schedulePersistQueue();
     }
 
     function openExportChoiceModal() {
@@ -980,6 +1129,7 @@
       document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       STATE.platform = btn.dataset.platform;
+      schedulePersistQueue();
     }
 
     function selectExt(btn) {
@@ -987,6 +1137,7 @@
       btn.classList.add('active');
       STATE.extOverride = btn.dataset.ext;
       renderCards();
+      schedulePersistQueue();
     }
 
     function toggleSwitch(el, key) {
@@ -1000,6 +1151,7 @@
           : 'text-[8px] font-extrabold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400';
         renderCards();
       }
+      schedulePersistQueue();
     }
 
     function setupDragDrop() {
@@ -1015,10 +1167,39 @@
       const input = document.getElementById('fileInput');
       if (input) input.value = '';
       if (!incoming.length) return;
+      /* Restored queue: re-selected original files re-attach to their
+         saved rows by exact filename (+ size when known), so completed
+         results stay and pending rows can continue. No duplicates. */
+      let matchedRestored = 0;
+      const stillIncoming = [];
+      for (const file of incoming) {
+        const target = STATE.files.find(f => !f.file && f.origName === file.name &&
+          (!f.fileSize || !file.size || f.fileSize === file.size));
+        if (target) {
+          target.file = file;
+          target.fileType = file.type || target.fileType || '';
+          target.fileSize = file.size || target.fileSize || 0;
+          target.needsFile = false;
+          target.restored = false;
+          if (target.status !== 'done') { target.status = 'pending'; target.errorMsg = ''; }
+          matchedRestored++;
+          if (!target.thumb) loadThumbsInBackground([target]);
+        } else {
+          stillIncoming.push(file);
+        }
+      }
+      if (matchedRestored) {
+        updateCounters();
+        renderCards();
+        updateRestoreBanner();
+        schedulePersistQueue();
+        showToast(`${matchedRestored} restored file${matchedRestored === 1 ? '' : 's'} matched — queue can continue.`);
+      }
+      if (!stillIncoming.length) return;
       const room = 500 - STATE.files.length;
-      const slice = incoming.slice(0, Math.max(0, room));
+      const slice = stillIncoming.slice(0, Math.max(0, room));
       if (!slice.length) { showToast('Maximum 500 files allowed per batch.'); return; }
-      if (incoming.length > room) showToast('Maximum 500 files allowed per batch.');
+      if (stillIncoming.length > room) showToast('Maximum 500 files allowed per batch.');
 
       // Queue every file IMMEDIATELY and show the workspace first.
       // Thumbnails load afterwards in the background, so a big batch
@@ -1028,6 +1209,10 @@
         id: 'f_' + Math.random().toString(36).slice(2, 10),
         file,
         origName: file.name,
+        fileType: file.type || '',
+        fileSize: file.size || 0,
+        needsFile: false,
+        restored: false,
         thumb: '',
         status: 'pending',
         title: '',
@@ -1050,6 +1235,7 @@
       const totalMB = added.reduce((s, f) => s + (f.file.size || 0), 0) / 1048576;
       const sizeText = totalMB >= 1024 ? `${(totalMB / 1024).toFixed(1)} GB` : `${totalMB.toFixed(0)} MB`;
       showToast(`${added.length} file${added.length === 1 ? '' : 's'} added (${sizeText}) — loading previews…`);
+      schedulePersistQueue();
       loadThumbsInBackground(added);
     }
 
@@ -1294,7 +1480,9 @@
         showToast('API key is set once in Jasim Studio.');
         return;
       }
-      let pending = STATE.files.filter(f => f.status !== 'done');
+      let pending = STATE.files.filter(f => f.status !== 'done' && f.file);
+      const waitingFiles = STATE.files.filter(f => f.status !== 'done' && !f.file).length;
+      if (waitingFiles) showToast(`${waitingFiles} restored file(s) need the original file re-selected before they can continue.`);
       if (STATE.processMode === 'single' && pending.length > 0) {
         pending = [pending[0]];
       }
@@ -1307,7 +1495,7 @@
     async function retryFailed() {
       if (STATE.isRunning) return;
       if (!STATE.apiKeys.length) { showToast('API key is set once in Jasim Studio.'); return; }
-      const failed = STATE.files.filter(f => f.status === 'error');
+      const failed = STATE.files.filter(f => f.status === 'error' && f.file);
       if (!failed.length) { showToast('No failed files to retry.'); return; }
       failed.forEach(f => { f.status = 'pending'; f.errorMsg = ''; });
       updateCounters();
@@ -1325,6 +1513,8 @@
     }
 
     async function executeBatch(pending) {
+      STATE.wakeLockWanted = true;
+      acquireWakeLock();
       STATE.isRunning = true;
       STATE.isPaused = false;
       STATE.abortFlag = false;
@@ -1357,6 +1547,8 @@
 
       await Promise.all(Array.from({ length: workerCount }, () => worker()));
 
+      STATE.wakeLockWanted = false;
+      releaseWakeLock();
       STATE.isRunning = false;
       document.getElementById('pauseBtn').classList.add('hidden');
       document.getElementById('stopBtn').classList.add('hidden');
@@ -1378,6 +1570,7 @@
         statusEl.className = 'text-emerald-400';
       }
       updateRetryFailedBtn();
+      persistQueueNow();
       saveHistorySnapshot();
       if (STATE.files.some(f => f.status === 'done')) openExportChoiceModal();
       showToast('Batch metadata generation completed!');
@@ -1485,8 +1678,17 @@
     }
 
     async function processSingleItem(item) {
+      if (!item.file) {
+        item.needsFile = true;
+        item.status = 'pending';
+        item.errorMsg = 'Original file needed — re-select it to continue.';
+        renderCards();
+        schedulePersistQueue();
+        return;
+      }
       item.status = 'processing';
       renderCards();
+      schedulePersistQueue();
 
       const apiKey = getNextApiKey();
       // Videos: analyse frames from across the whole clip (start, quarter,
@@ -1572,7 +1774,7 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
              smiling" -> "man"), so the banned filter runs again after it */
           cleanKws = cleanKws.filter(k => !mfBannedHit(k, allBannedArr));
         }
-        cleanKws = [...new Set(cleanKws)].slice(0, targetTags);
+        cleanKws = dedupeKeywords(cleanKws).slice(0, targetTags);
 
         /* The DESCRIPTION gets the same local enforcement as title/keywords:
            it was previously shipped verbatim from the model, so a disobedient
@@ -1602,6 +1804,7 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
         item.status = 'error';
         item.errorMsg = err.message;
       }
+      persistQueueNow();
     }
 
     function getOutputFilename(item, index) {
@@ -1683,6 +1886,8 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
           ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">✓ Ready • Score ${item.qualityScore}/10 • ${item.rejectionRisk} Risk</span>`
           : item.status === 'processing'
           ? `<span class="px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 text-[10px] font-bold animate-pulse">Analyzing...</span>`
+          : item.needsFile || !item.file
+          ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 text-[10px] font-bold">Restored — re-select original file to continue</span>`
           : item.status === 'error'
           ? `<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 text-[10px] font-bold">Error: ${item.errorMsg}</span>`
           : `<span class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 text-[10px] font-bold">Queued</span>`;
@@ -1743,6 +1948,7 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
           </div>
         </div>`;
       }).join('');
+      schedulePersistQueue();
     }
 
     function escapeHtml(str) {
@@ -1759,19 +1965,24 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
 
     function updateField(id, field, val) {
       const f = STATE.files.find(x => x.id === id);
-      if (f) { f[field] = val; renderCards(); }
+      if (f) { f[field] = val; renderCards(); schedulePersistQueue(); }
     }
 
     function removeKeyword(id, kIdx) {
       const f = STATE.files.find(x => x.id === id);
-      if (f) { f.keywords.splice(kIdx, 1); renderCards(); }
+      if (f) { f.keywords.splice(kIdx, 1); renderCards(); schedulePersistQueue(); }
     }
 
     async function regenerateOne(id) {
       if (!STATE.apiKeys.length) { showToast('API key is set once in Jasim Studio.'); return; }
       const f = STATE.files.find(x => x.id === id);
+      if (f && !f.file) { showToast('Re-select the original file first — its saved result is safe.'); return; }
       if (f) {
+        STATE.wakeLockWanted = true;
+        acquireWakeLock();
         await processSingleItem(f);
+        STATE.wakeLockWanted = false;
+        releaseWakeLock();
         updateCounters();
         renderCards();
         if (f.status === 'done') openExportChoiceModal();
@@ -1781,6 +1992,8 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
     function removeFile(id) {
       STATE.files = STATE.files.filter(x => x.id !== id);
       updateCounters();
+      updateRestoreBanner();
+      persistQueueNow();
       if (!STATE.files.length) {
         document.getElementById('emptyDropzoneWrapper').classList.remove('hidden');
         document.getElementById('batchWorkspace').classList.add('hidden');
@@ -1792,6 +2005,8 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
     function clearAllFiles() {
       STATE.files = [];
       updateCounters();
+      updateRestoreBanner();
+      persistQueueNow();
       document.getElementById('emptyDropzoneWrapper').classList.remove('hidden');
       document.getElementById('batchWorkspace').classList.add('hidden');
     }
@@ -1880,7 +2095,7 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
           const catId = mapAdobeCategoryId(item.category);
-          rows.push([esc(csvFilename(item, idx)), esc(item.title.slice(0, 200)), esc(item.keywords.slice(0, 49).join(', ')), catId, ''].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title.slice(0, 200)), esc(exportKeywords(item, 49).join(', ')), catId, ''].join(','));
         });
       } else if (STATE.platform === 'Shutterstock') {
         rows.push('Filename,Description,Keywords,Categories,Editorial,Mature Content,Illustration');
@@ -1888,20 +2103,20 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
           const idx = STATE.files.indexOf(item);
           const isVideo = (item.file && item.file.type && item.file.type.startsWith('video/')) || /\.(mp4|mov|webm|mkv|avi)$/i.test(item.origName);
           const isIllus = /vector|illustration|3d|abstract|graphic/i.test(item.category + ' ' + item.origName) ? 'Yes' : 'No';
-          rows.push([esc(csvFilename(item, idx)), esc(item.description.slice(0, 200)), esc(item.keywords.slice(0, 50).join(',')), esc(mapShutterstockCategories(item.category, isVideo)), 'No', 'No', isIllus].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.description.slice(0, 200)), esc(exportKeywords(item, 50).join(',')), esc(mapShutterstockCategories(item.category, isVideo)), 'No', 'No', isIllus].join(','));
         });
       } else if (STATE.platform === 'Freepik') {
         rows.push('File name,Title,Keywords,Prompt,Model');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(csvFilename(item, idx)), esc(item.title.slice(0, 100)), esc(item.keywords.slice(0, 50).join(',')), esc(item.description), ''].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title.slice(0, 100)), esc(exportKeywords(item, 50).join(',')), esc(item.description), ''].join(','));
         });
       } else if (STATE.platform === 'Dreamstime') {
         // Official Dreamstime CSV Uploader format
         rows.push('Filename,Image Name,Description,Category 1,Category 2,Category 3,Keywords,Free,W-EL,P-EL,SR-EL,SR-Price,Editorial,MR doc Ids,Pr Docs');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(csvFilename(item, idx)), esc(item.title.slice(0, 120)), esc(item.description.slice(0, 250)), esc(item.category), '', '', esc(item.keywords.slice(0, 50).join(', ')), '0', '1', '1', '0', '0', '0', '', ''].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title.slice(0, 120)), esc(item.description.slice(0, 250)), esc(item.category), '', '', esc(exportKeywords(item, 50).join(', ')), '0', '1', '1', '0', '0', '0', '', ''].join(','));
         });
       } else if (STATE.platform === 'iStock / Getty') {
         // Official iStock / Getty ESP CSV format
@@ -1909,46 +2124,46 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
         const today = new Date().toISOString().slice(0, 10);
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(csvFilename(item, idx)), today, esc(item.description), '', '', esc(item.title), esc(item.keywords.slice(0, 50).join(', '))].join(','));
+          rows.push([esc(csvFilename(item, idx)), today, esc(item.description), '', '', esc(item.title), esc(exportKeywords(item, 50).join(', '))].join(','));
         });
       } else if (STATE.platform === 'Depositphotos') {
         // Official Depositphotos CSV format
         rows.push('Filename,Title,Description,Keywords,Category,Editorial,Nudity');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.slice(0, 50).join(',')), esc(item.category), 'no', 'no'].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(exportKeywords(item, 50).join(',')), esc(item.category), 'no', 'no'].join(','));
         });
       } else if (STATE.platform === '123RF') {
         // Official 123RF CSV format
         rows.push('oldfilename,title,description,keywords,country');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.slice(0, 50).join(', ')), ''].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(exportKeywords(item, 50).join(', ')), ''].join(','));
         });
       } else if (STATE.platform === 'Pond5') {
         rows.push('OriginalFilename,Title,Description,Keywords,Category,Copyright');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(',')), esc(item.category), ''].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(exportKeywords(item, 50).join(',')), esc(item.category), ''].join(','));
         });
       } else if (STATE.platform === 'Vecteezy') {
         rows.push('Filename,Title,Description,Keywords,License');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(',')), 'Pro'].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(exportKeywords(item, 50).join(',')), 'Pro'].join(','));
         });
       } else if (STATE.platform === 'Motion Array') {
         rows.push('Filename,Title,Description,Tags,Category');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(', ')), esc(item.category)].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(exportKeywords(item, 50).join(', ')), esc(item.category)].join(','));
         });
       } else {
         // Normal (All Sites / Universal) - works across all stock portals
         rows.push('Filename,Title,Description,Keywords,Category');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(', ')), esc(item.category)].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(exportKeywords(item, 50).join(', ')), esc(item.category)].join(','));
         });
       }
       return rows.join('\n');
@@ -1957,12 +2172,22 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
     function exportCSV() {
       const done = STATE.files.filter(f => f.status === 'done');
       if (!done.length) { showToast('Generate metadata first before exporting CSV.'); return; }
+      const report = validateExport(STATE.platform, done);
+      STATE._pendingExportReport = report;
+      renderValidationReport(report);
+      openModal('validationModal');
+    }
+
+    function confirmExportCSV() {
+      closeModal('validationModal');
       const csv = buildCSVString();
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `MetaForge_${STATE.platform.replace(/\s+/g,'_')}_${Date.now()}.csv`;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      persistQueueNow();
       showToast('Platform CSV downloaded — filenames match your original files!');
     }
 
@@ -2208,8 +2433,15 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
     }
 
     async function embedAllZip() {
-      const done = STATE.files.filter(f => f.status === 'done');
-      if (!done.length) { showToast('No processed files to embed.'); return; }
+      const allDone = STATE.files.filter(f => f.status === 'done');
+      if (!allDone.length) { showToast('No processed files to embed.'); return; }
+      const done = allDone.filter(f => f.file);
+      if (!done.length) {
+        showToast('Original files are needed for the ZIP — exporting the CSV instead. Re-select the files to build the ZIP.');
+        exportCSV();
+        return;
+      }
+      if (done.length < allDone.length) showToast(`${allDone.length - done.length} restored file(s) skipped in ZIP — re-select originals to include them.`);
       const zip = new JSZip();
       for (const item of done) {
         const idx = STATE.files.indexOf(item);
@@ -2337,6 +2569,459 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
 
     function closeHistoryDrawer() { document.getElementById('historyDrawer').classList.add('hidden'); }
     function clearHistory() { localStorage.removeItem('mf_history'); openHistoryDrawer(); }
+
+    /* ================= Professional upgrade (2026-12-11) =================
+       Queue persistence/resume, export validation, Shutterstock error-CSV
+       auto-fix, duplicate-keyword removal and screen wake lock. */
+
+    /* ---- Duplicate keywords: case-insensitive, order/priority kept ---- */
+    function dedupeKeywords(list) {
+      const seen = new Set();
+      const out = [];
+      for (const raw of (list || [])) {
+        const kw = String(raw || '').trim();
+        if (!kw) continue;
+        const key = kw.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(kw);
+      }
+      return out;
+    }
+    function exportKeywords(item, max) {
+      return dedupeKeywords(item.keywords || []).slice(0, max || 50);
+    }
+
+    /* ---- Screen wake lock during batch analysis ---- */
+    async function acquireWakeLock() {
+      try {
+        if (!('wakeLock' in navigator) || STATE.wakeLockSentinel) return;
+        STATE.wakeLockSentinel = await navigator.wakeLock.request('screen');
+        STATE.wakeLockSentinel.addEventListener('release', () => { STATE.wakeLockSentinel = null; });
+      } catch (e) { /* unsupported / denied: batch still runs */ }
+    }
+    async function releaseWakeLock() {
+      try {
+        if (STATE.wakeLockSentinel) await STATE.wakeLockSentinel.release();
+      } catch (e) {}
+      STATE.wakeLockSentinel = null;
+    }
+
+    /* ---- Queue persistence (IndexedDB, localStorage fallback) ----
+       Raw File objects cannot survive a reload, so results, metadata,
+       filenames and settings are persisted. Completed results are never
+       lost; pending rows are restored clearly marked and re-attach to
+       their original file when it is re-selected (exact filename). */
+    const MF_DB_NAME = 'metaforge-pro';
+    const MF_QUEUE_KEY = 'queue-v1';
+    let mfPersistTimer = null;
+    let mfRestoring = false;
+
+    function mfIdb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error('no indexeddb')); return; }
+        const req = indexedDB.open(MF_DB_NAME, 1);
+        req.onupgradeneeded = () => { req.result.createObjectStore('kv'); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function mfStoreSet(key, value) {
+      try {
+        const db = await mfIdb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(value, key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (e) {
+        try { localStorage.setItem('mf_' + key, JSON.stringify(value)); } catch (e2) {}
+      }
+    }
+    async function mfStoreGet(key) {
+      try {
+        const db = await mfIdb();
+        const value = await new Promise((resolve, reject) => {
+          const req = db.transaction('kv', 'readonly').objectStore('kv').get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        if (value !== undefined) return value;
+      } catch (e) {}
+      try { return JSON.parse(localStorage.getItem('mf_' + key) || 'null'); } catch (e) { return null; }
+    }
+
+    function collectSettings() {
+      const val = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+      return {
+        platform: STATE.platform,
+        extOverride: STATE.extOverride,
+        singleWord: STATE.singleWord,
+        autoRename: STATE.autoRename,
+        processMode: STATE.processMode,
+        imageType: val('imageType'),
+        tagsCount: val('tagsCount'),
+        titleLen: val('titleLen'),
+        descLen: val('descLen'),
+        prefix: val('prefixInput'),
+        suffix: val('suffixInput'),
+        negTitle: val('negTitleWords'),
+        negKw: val('negKeywords'),
+        customInst: val('customInstructions')
+      };
+    }
+    function applySettings(st) {
+      if (!st) return;
+      if (st.platform) {
+        STATE.platform = st.platform;
+        document.querySelectorAll('.platform-btn').forEach(b => b.classList.toggle('active', b.dataset.platform === st.platform));
+      }
+      if (st.extOverride) {
+        STATE.extOverride = st.extOverride;
+        document.querySelectorAll('.ext-btn').forEach(b => b.classList.toggle('active', b.dataset.ext === st.extOverride));
+      }
+      if (typeof st.singleWord === 'boolean') {
+        STATE.singleWord = st.singleWord;
+        const t = document.getElementById('singleWordToggle');
+        if (t) t.classList.toggle('active', st.singleWord);
+      }
+      if (typeof st.autoRename === 'boolean') {
+        STATE.autoRename = st.autoRename;
+        const t = document.getElementById('autoRenameToggle');
+        if (t) t.classList.toggle('active', st.autoRename);
+        const badge = document.getElementById('renameBadge');
+        if (badge) {
+          badge.textContent = st.autoRename ? 'ON' : 'OFF';
+          badge.className = st.autoRename
+            ? 'text-[8px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400'
+            : 'text-[8px] font-extrabold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400';
+        }
+      }
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== '') el.value = v; };
+      setVal('imageType', st.imageType);
+      setVal('tagsCount', st.tagsCount);
+      setVal('titleLen', st.titleLen);
+      setVal('descLen', st.descLen);
+      setVal('prefixInput', st.prefix);
+      setVal('suffixInput', st.suffix);
+      setVal('negTitleWords', st.negTitle);
+      setVal('negKeywords', st.negKw);
+      setVal('customInstructions', st.customInst);
+      const tv = document.getElementById('tagsCountVal'); if (tv && st.tagsCount) tv.textContent = st.tagsCount;
+      const tl = document.getElementById('titleLenVal'); if (tl && st.titleLen) tl.textContent = st.titleLen;
+      const dl = document.getElementById('descLenVal'); if (dl && st.descLen) dl.textContent = st.descLen;
+      if (st.processMode) setProcessMode(st.processMode);
+    }
+
+    function serializeQueue() {
+      return {
+        version: 1,
+        savedAt: new Date().toISOString(),
+        settings: collectSettings(),
+        files: STATE.files.map(f => ({
+          id: f.id,
+          origName: f.origName,
+          fileType: f.fileType || (f.file ? f.file.type : '') || '',
+          fileSize: f.fileSize || (f.file ? f.file.size : 0) || 0,
+          status: f.status === 'processing' ? 'pending' : f.status,
+          title: f.title || '',
+          description: f.description || '',
+          keywords: dedupeKeywords(f.keywords || []),
+          prompt: f.prompt || '',
+          qualityScore: f.qualityScore,
+          rejectionRisk: f.rejectionRisk || '',
+          category: f.category || '',
+          errorMsg: f.errorMsg || '',
+          modelUsed: f.modelUsed || '',
+          usedFallback: !!f.usedFallback,
+          thumb: (f.thumb && f.thumb.length < 70000) ? f.thumb : ''
+        }))
+      };
+    }
+    function schedulePersistQueue() {
+      if (mfRestoring) return;
+      clearTimeout(mfPersistTimer);
+      mfPersistTimer = setTimeout(() => persistQueueNow(), 450);
+    }
+    function persistQueueNow() {
+      if (mfRestoring) return Promise.resolve();
+      return mfStoreSet(MF_QUEUE_KEY, serializeQueue());
+    }
+
+    async function restoreQueue() {
+      mfRestoring = true;
+      try {
+        const saved = await mfStoreGet(MF_QUEUE_KEY);
+        if (!saved || !Array.isArray(saved.files) || !saved.files.length) return;
+        applySettings(saved.settings);
+        STATE.files = saved.files.map(f => ({
+          id: f.id || ('f_' + Math.random().toString(36).slice(2, 10)),
+          file: null,
+          origName: f.origName || 'unnamed',
+          fileType: f.fileType || '',
+          fileSize: f.fileSize || 0,
+          thumb: f.thumb || '',
+          status: f.status === 'done' ? 'done' : (f.status === 'error' ? 'error' : 'pending'),
+          title: f.title || '',
+          description: f.description || '',
+          keywords: dedupeKeywords(f.keywords || []),
+          prompt: f.prompt || '',
+          qualityScore: f.qualityScore,
+          rejectionRisk: f.rejectionRisk || '',
+          category: f.category || '',
+          errorMsg: f.errorMsg || '',
+          modelUsed: f.modelUsed || '',
+          usedFallback: !!f.usedFallback,
+          needsFile: f.status !== 'done',
+          restored: true
+        }));
+        STATE.restoredCount = STATE.files.length;
+        document.getElementById('emptyDropzoneWrapper').classList.add('hidden');
+        document.getElementById('batchWorkspace').classList.remove('hidden');
+        updateCounters();
+        renderCards();
+        updateRestoreBanner();
+        const done = STATE.files.filter(f => f.status === 'done').length;
+        showToast(`Queue restored: ${STATE.files.length} files, ${done} results safe.`);
+      } catch (e) {
+        /* a corrupt saved queue must never break the tool */
+      } finally {
+        mfRestoring = false;
+      }
+    }
+
+    function updateRestoreBanner() {
+      const banner = document.getElementById('restoreBanner');
+      if (!banner) return;
+      const restored = STATE.files.filter(f => f.restored);
+      if (!restored.length) { banner.classList.add('hidden'); banner.innerHTML = ''; return; }
+      const done = restored.filter(f => f.status === 'done').length;
+      const waiting = restored.filter(f => f.status !== 'done' && !f.file).length;
+      banner.classList.remove('hidden');
+      banner.innerHTML =
+        `<div style="font-weight:900;font-size:15px;">Saved queue restored — nothing was lost.</div>` +
+        `<div>${restored.length} file(s) restored. ${done} finished result(s) are safe and can be exported now.` +
+        (waiting ? ` ${waiting} unfinished file(s) need the original file re-selected (same filename) to continue — completed work will not repeat.` : '') +
+        `</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">` +
+        (waiting ? `<button class="rb-main" onclick="document.getElementById('fileInput').click()">Re-select original files</button>` : '') +
+        `<button class="rb-ghost" onclick="discardRestoredQueue()">Discard restored queue</button></div>`;
+    }
+    function discardRestoredQueue() {
+      STATE.files = STATE.files.filter(f => !f.restored);
+      STATE.restoredCount = 0;
+      updateCounters();
+      updateRestoreBanner();
+      if (!STATE.files.length) {
+        document.getElementById('emptyDropzoneWrapper').classList.remove('hidden');
+        document.getElementById('batchWorkspace').classList.add('hidden');
+      } else {
+        renderCards();
+      }
+      persistQueueNow();
+      showToast('Restored queue discarded.');
+    }
+
+    /* ---- Pre-export validation (per platform) ---- */
+    function platformKeywordLimits(platform) {
+      if (platform === 'Shutterstock') return { min: 7, max: 50 };
+      if (platform === 'Adobe Stock') return { min: 5, max: 49 };
+      return { min: 1, max: 50 };
+    }
+    function validateExport(platform, items) {
+      const errors = [], warnings = [], fixes = [];
+      const limits = platformKeywordLimits(platform);
+      const seenNames = new Map();
+      for (const item of items) {
+        const name = item.origName || '';
+        if (!name) { errors.push('A file has no filename — stock sites cannot match its row.'); continue; }
+        if (seenNames.has(name)) errors.push(`Duplicate filename "${name}" — rows would match the same uploaded file.`);
+        seenNames.set(name, true);
+
+        const before = (item.keywords || []).length;
+        const deduped = dedupeKeywords(item.keywords || []);
+        if (deduped.length < before) fixes.push(`${name}: removed ${before - deduped.length} duplicate keyword(s).`);
+        if (deduped.length > limits.max) fixes.push(`${name}: keywords trimmed ${deduped.length} → ${limits.max} (top priority kept).`);
+        item.keywords = deduped.slice(0, limits.max);
+        if (item.keywords.length === 0) errors.push(`${name}: no keywords.`);
+        else if (item.keywords.length < limits.min) errors.push(`${name}: only ${item.keywords.length} keyword(s) — ${platform} needs at least ${limits.min}.`);
+
+        if (platform === 'Shutterstock') {
+          let desc = String(item.description || '').trim();
+          if (!desc && String(item.title || '').trim()) {
+            desc = String(item.title).trim();
+            item.description = desc;
+            fixes.push(`${name}: empty description filled from the title.`);
+          }
+          if (!desc) errors.push(`${name}: description is empty.`);
+          else if (desc.split(/\s+/).length < 5) warnings.push(`${name}: description is very short (${desc.split(/\s+/).length} words) — Shutterstock prefers a full sentence.`);
+          if (desc.length > 200) fixes.push(`${name}: description trimmed to 200 characters for the CSV.`);
+          const isVideo = (item.file && item.file.type && item.file.type.startsWith('video/')) ||
+            /^video\//.test(item.fileType || '') || /\.(mp4|mov|webm|mkv|avi)$/i.test(name);
+          const mapped = mapShutterstockCategories(item.category, isVideo);
+          const official = isVideo ? SSTK_VIDEO_CATS : SSTK_PHOTO_CATS;
+          const current = String(item.category || '').split(',').map(c => c.trim()).filter(Boolean);
+          const alreadyOfficial = current.length > 0 && current.every(c => official.includes(c));
+          if (!alreadyOfficial) fixes.push(`${name}: category "${item.category || '(empty)'}" → official "${mapped}".`);
+          item.category = mapped;
+        } else if (platform === 'Adobe Stock') {
+          const title = String(item.title || '').trim();
+          if (!title) errors.push(`${name}: title is empty.`);
+          if (title.length > 200) fixes.push(`${name}: title trimmed to 200 characters for the CSV.`);
+          const catId = mapAdobeCategoryId(item.category);
+          if (!item.category) fixes.push(`${name}: category was empty — Adobe category ${catId} (Graphic Resources) used.`);
+        } else {
+          if (!String(item.title || '').trim()) warnings.push(`${name}: title is empty.`);
+          if (!String(item.description || '').trim()) warnings.push(`${name}: description is empty.`);
+        }
+      }
+      return { platform, count: items.length, errors, warnings, fixes };
+    }
+    function renderValidationReport(report) {
+      const el = document.getElementById('validationReport');
+      const btn = document.getElementById('validationDownloadBtn');
+      const section = (title, list, color) => list.length
+        ? `<div style="font-weight:900;color:${color};margin-top:10px;">${title} (${list.length})</div><ul style="margin:4px 0 0;padding-left:20px;">` +
+          list.slice(0, 30).map(x => `<li>${escapeHtml(x)}</li>`).join('') +
+          (list.length > 30 ? `<li>…and ${list.length - 30} more</li>` : '') + '</ul>'
+        : '';
+      let html = `<div><b>${report.count} file(s)</b> checked for <b>${escapeHtml(report.platform)}</b>.</div>`;
+      if (!report.errors.length && !report.warnings.length && !report.fixes.length) {
+        html += '<div style="margin-top:8px;font-weight:800;color:#067647;">✓ All checks passed — this CSV is ready to upload.</div>';
+      }
+      html += section('Auto-fixed', report.fixes, '#067647');
+      html += section('Warnings', report.warnings, '#b45309');
+      html += section('Errors — fix these first', report.errors, '#dc2626');
+      if (report.errors.length) {
+        html += '<div style="margin-top:10px;">Exporting with errors will likely be rejected by the site. You can still download if you choose.</div>';
+        btn.textContent = 'Download anyway';
+      } else {
+        btn.textContent = 'Download CSV';
+      }
+      el.innerHTML = html;
+      schedulePersistQueue();
+    }
+
+    /* ---- Shutterstock error-CSV auto-fix ---- */
+    function parseCSVText(text) {
+      const rows = [];
+      let row = [], field = '', inQuotes = false;
+      const src = String(text || '').replace(/^\uFEFF/, '');
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (src[i + 1] === '"') { field += '"'; i++; }
+            else inQuotes = false;
+          } else field += ch;
+        } else if (ch === '"') inQuotes = true;
+        else if (ch === ',') { row.push(field); field = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && src[i + 1] === '\n') i++;
+          row.push(field); field = '';
+          if (row.some(c => String(c).trim() !== '')) rows.push(row);
+          row = [];
+        } else field += ch;
+      }
+      row.push(field);
+      if (row.some(c => String(c).trim() !== '')) rows.push(row);
+      return rows;
+    }
+    function titleFromFilename(name) {
+      return String(name || '')
+        .replace(/\.[^.]+$/, '')
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\d{3,4}x\d{3,4}\b/gi, '')
+        .replace(/\b\d+fps\b/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim()
+        .replace(/\b\w/g, c => c.toUpperCase());
+    }
+    function keywordsFromTitle(title, filename) {
+      const stop = new Set(['the','and','with','for','from','into','over','under','a','an','of','on','in','to','at','by']);
+      const words = String(title || '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !stop.has(w));
+      const extra = ['seamless','loop','motion','background','animation','abstract','digital','graphic','design','visual','concept','modern','creative','backdrop','wallpaper','presentation','media','content','element','style','art'];
+      if (/2160x3840|vertical/i.test(filename || '')) extra.unshift('vertical');
+      if (/3840x2160|horizontal/i.test(filename || '')) extra.unshift('horizontal');
+      return dedupeKeywords([...words, ...extra]).slice(0, 45);
+    }
+    function fixShutterstockErrorCsv(text) {
+      const rows = parseCSVText(text);
+      if (rows.length < 2) throw new Error('No data rows found in this CSV.');
+      const header = rows[0].map(h => String(h || '').trim().toLowerCase());
+      const col = names => {
+        for (const n of names) { const i = header.indexOf(n); if (i >= 0) return i; }
+        return -1;
+      };
+      const iFile = col(['filename','file name','originalfilename','oldfilename']);
+      const iTitle = col(['title']);
+      const iDesc = col(['description']);
+      const iKw = col(['keywords','tags']);
+      const iCat = col(['category','categories']);
+      if (iFile < 0) throw new Error('This CSV has no Filename column.');
+      const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      const out = ['Filename,Description,Keywords,Categories,Editorial,Mature Content,Illustration'];
+      const notes = [];
+      let fixedCats = 0, filledKw = 0, filledDesc = 0;
+      for (const r of rows.slice(1)) {
+        const filename = String(r[iFile] || '').trim();
+        if (!filename) continue;
+        let title = iTitle >= 0 ? String(r[iTitle] || '').trim() : '';
+        let desc = iDesc >= 0 ? String(r[iDesc] || '').trim() : '';
+        if (!title || title === filename || !/\s/.test(title)) title = titleFromFilename(filename);
+        if (!desc || desc === filename || !/\s/.test(desc)) { desc = title; filledDesc++; }
+        let keywords = iKw >= 0
+          ? dedupeKeywords(String(r[iKw] || '').split(',').map(k => k.trim().toLowerCase()).filter(Boolean))
+          : [];
+        if (keywords.length < 7) { keywords = keywordsFromTitle(title, filename); filledKw++; }
+        keywords = keywords.slice(0, 50);
+        const rawCat = iCat >= 0 ? String(r[iCat] || '').trim() : '';
+        const isVideo = /\.(mp4|mov|webm|mkv|avi)$/i.test(filename);
+        const mapped = mapShutterstockCategories(rawCat, isVideo);
+        const official = isVideo ? SSTK_VIDEO_CATS : SSTK_PHOTO_CATS;
+        if (!rawCat.split(',').map(c => c.trim()).filter(Boolean).every(c => official.includes(c))) fixedCats++;
+        const isIllus = /vector|illustration|3d|abstract|graphic|flat|animation/i.test(rawCat + ' ' + title + ' ' + filename) ? 'Yes' : 'No';
+        out.push([esc(filename), esc(desc.slice(0, 200)), esc(keywords.join(',')), esc(mapped), 'No', 'No', isIllus].join(','));
+      }
+      if (out.length < 2) throw new Error('No usable rows found in this CSV.');
+      notes.push(`${out.length - 1} row(s) fixed`);
+      if (fixedCats) notes.push(`${fixedCats} categor${fixedCats === 1 ? 'y' : 'ies'} changed to official Shutterstock names`);
+      if (filledKw) notes.push(`${filledKw} row(s) had missing keywords filled from the title`);
+      if (filledDesc) notes.push(`${filledDesc} row(s) had missing description filled from the title`);
+      return { csv: out.join('\n'), rowCount: out.length - 1, notes };
+    }
+    async function handleErrorCsvFile(fileList) {
+      const file = fileList && fileList[0];
+      const input = document.getElementById('errorCsvInput');
+      if (input) input.value = '';
+      if (!file) return;
+      const status = document.getElementById('errorCsvStatus');
+      const btn = document.getElementById('errorCsvDownloadBtn');
+      try {
+        const text = await file.text();
+        const result = fixShutterstockErrorCsv(text);
+        STATE._fixedErrorCsv = result.csv;
+        status.textContent = '✓ ' + result.notes.join(' • ') + '. Download the fixed CSV and upload it to Shutterstock.';
+        btn.classList.remove('hidden');
+        showToast('Error CSV fixed — ready to download.');
+      } catch (e) {
+        STATE._fixedErrorCsv = '';
+        status.textContent = 'Could not fix this file: ' + e.message;
+        btn.classList.add('hidden');
+      }
+    }
+    function downloadFixedErrorCsv() {
+      if (!STATE._fixedErrorCsv) { showToast('Upload an error CSV first.'); return; }
+      const blob = new Blob([STATE._fixedErrorCsv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `shutterstock-fixed-${Date.now()}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+
 
     init();
   </script>
