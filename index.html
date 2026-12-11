@@ -1806,9 +1806,14 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
       return 8;
     }
 
-    function buildCSVString() {
+    function buildCSVString(useRenamedNames) {
       const done = STATE.files.filter(f => f.status === 'done');
       const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+      // Stock sites match CSV rows to already-uploaded assets by EXACT filename,
+      // so the standalone CSV must carry each file's ORIGINAL name. Only the
+      // renamed-files ZIP (which ships the renamed files themselves) may use
+      // the generated output names, keeping that pair consistent.
+      const csvFilename = (item, idx) => useRenamedNames ? getOutputFilename(item, idx) : item.origName;
       let rows = [];
 
       if (STATE.platform === 'Adobe Stock') {
@@ -1816,27 +1821,27 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
           const catId = mapAdobeCategoryId(item.category);
-          rows.push([esc(getOutputFilename(item, idx)), esc(item.title.slice(0, 200)), esc(item.keywords.slice(0, 49).join(', ')), catId, ''].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title.slice(0, 200)), esc(item.keywords.slice(0, 49).join(', ')), catId, ''].join(','));
         });
       } else if (STATE.platform === 'Shutterstock') {
         rows.push('Filename,Description,Keywords,Categories,Editorial,Mature content,illustration');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
           const isIllus = /vector|illustration|3d|abstract|graphic/i.test(item.category + ' ' + item.origName) ? 'yes' : 'no';
-          rows.push([esc(getOutputFilename(item, idx)), esc(item.description.slice(0, 200)), esc(item.keywords.slice(0, 50).join(',')), esc(item.category), 'no', 'no', isIllus].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.description.slice(0, 200)), esc(item.keywords.slice(0, 50).join(',')), esc(item.category), 'no', 'no', isIllus].join(','));
         });
       } else if (STATE.platform === 'Freepik') {
         rows.push('File name,Title,Keywords,Prompt,Model');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(getOutputFilename(item, idx)), esc(item.title.slice(0, 100)), esc(item.keywords.slice(0, 50).join(',')), esc(item.description), ''].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title.slice(0, 100)), esc(item.keywords.slice(0, 50).join(',')), esc(item.description), ''].join(','));
         });
       } else if (STATE.platform === 'Dreamstime') {
         // Official Dreamstime CSV Uploader format
         rows.push('Filename,Image Name,Description,Category 1,Category 2,Category 3,Keywords,Free,W-EL,P-EL,SR-EL,SR-Price,Editorial,MR doc Ids,Pr Docs');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(getOutputFilename(item, idx)), esc(item.title.slice(0, 120)), esc(item.description.slice(0, 250)), esc(item.category), '', '', esc(item.keywords.slice(0, 50).join(', ')), '0', '1', '1', '0', '0', '0', '', ''].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title.slice(0, 120)), esc(item.description.slice(0, 250)), esc(item.category), '', '', esc(item.keywords.slice(0, 50).join(', ')), '0', '1', '1', '0', '0', '0', '', ''].join(','));
         });
       } else if (STATE.platform === 'iStock / Getty') {
         // Official iStock / Getty ESP CSV format
@@ -1844,46 +1849,46 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
         const today = new Date().toISOString().slice(0, 10);
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(getOutputFilename(item, idx)), today, esc(item.description), '', '', esc(item.title), esc(item.keywords.slice(0, 50).join(', '))].join(','));
+          rows.push([esc(csvFilename(item, idx)), today, esc(item.description), '', '', esc(item.title), esc(item.keywords.slice(0, 50).join(', '))].join(','));
         });
       } else if (STATE.platform === 'Depositphotos') {
         // Official Depositphotos CSV format
         rows.push('Filename,Title,Description,Keywords,Category,Editorial,Nudity');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.slice(0, 50).join(',')), esc(item.category), 'no', 'no'].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.slice(0, 50).join(',')), esc(item.category), 'no', 'no'].join(','));
         });
       } else if (STATE.platform === '123RF') {
         // Official 123RF CSV format
         rows.push('oldfilename,title,description,keywords,country');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.slice(0, 50).join(', ')), ''].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.slice(0, 50).join(', ')), ''].join(','));
         });
       } else if (STATE.platform === 'Pond5') {
         rows.push('OriginalFilename,Title,Description,Keywords,Category,Copyright');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(',')), esc(item.category), ''].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(',')), esc(item.category), ''].join(','));
         });
       } else if (STATE.platform === 'Vecteezy') {
         rows.push('Filename,Title,Description,Keywords,License');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(',')), 'Pro'].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(',')), 'Pro'].join(','));
         });
       } else if (STATE.platform === 'Motion Array') {
         rows.push('Filename,Title,Description,Tags,Category');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(', ')), esc(item.category)].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(', ')), esc(item.category)].join(','));
         });
       } else {
         // Normal (All Sites / Universal) - works across all stock portals
         rows.push('Filename,Title,Description,Keywords,Category');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          rows.push([esc(getOutputFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(', ')), esc(item.category)].join(','));
+          rows.push([esc(csvFilename(item, idx)), esc(item.title), esc(item.description), esc(item.keywords.join(', ')), esc(item.category)].join(','));
         });
       }
       return rows.join('\n');
@@ -1898,7 +1903,7 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
       a.href = URL.createObjectURL(blob);
       a.download = `MetaForge_${STATE.platform.replace(/\s+/g,'_')}_${Date.now()}.csv`;
       a.click();
-      showToast('Platform CSV downloaded!');
+      showToast('Platform CSV downloaded — filenames match your original files!');
     }
 
     function encodeUtf16LE(str) {
@@ -2175,15 +2180,17 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
         } else if (isPngTarget) {
           buf = injectMetadataIntoPng(buf, item.title, item.description, item.keywords);
         }
-        // Only add the embedded media file to ZIP (NO CSV included!)
         zip.file(outName, buf);
       }
+      // Matching CSV inside the ZIP: its Filename column uses the same renamed
+      // names as the files in this ZIP, so the pair always matches on upload.
+      zip.file(`MetaForge_${STATE.platform.replace(/\s+/g,'_')}_metadata.csv`, buildCSVString(true));
       const content = await zip.generateAsync({ type: 'blob' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(content);
       a.download = `MetaForge_Embedded_Files_${Date.now()}.zip`;
       a.click();
-      showToast('Embedded Metadata Files (ZIP) downloaded — No CSV!');
+      showToast('Embedded files + matching CSV (ZIP) downloaded!');
     }
 
     async function downloadRenamedBundleZip() {
