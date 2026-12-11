@@ -1812,6 +1812,59 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
       return 8;
     }
 
+
+    /* Shutterstock accepts ONLY its official category names, and the video
+       list differs from the photo list (no Abstract/Miscellaneous for
+       video, Art not Arts, Health care not Healthcare/Medical). The model
+       returns free text ("Graphic Resources", "Abstract Backgrounds"...),
+       which Shutterstock rejects, so map deterministically at export time
+       — this also repairs categories of already-analysed items. */
+    const SSTK_VIDEO_CATS = ['Animals/Wildlife','Art','Backgrounds/Textures','Buildings/Landmarks','Business/Finance','Education','Food and drink','Health care','Holidays','Industrial','Nature','Objects','People','Religion','Science','Signs/Symbols','Sports/Recreation','Technology','Transportation'];
+    const SSTK_PHOTO_CATS = ['Abstract','Animals/Wildlife','Arts','Backgrounds/Textures','Beauty/Fashion','Buildings/Landmarks','Business/Finance','Celebrities','Education','Food and drink','Healthcare/Medical','Holidays','Industrial','Interiors','Miscellaneous','Nature','Objects','Parks/Outdoor','People','Religion','Science','Signs/Symbols','Sports/Recreation','Technology','Transportation','Vintage'];
+    function mapShutterstockCategories(catName, isVideo) {
+      const list = isVideo ? SSTK_VIDEO_CATS : SSTK_PHOTO_CATS;
+      const syn = [
+        [/abstract|graphic|background|texture|pattern|wallpaper/, 'Backgrounds/Textures'],
+        [/animal|wildlife|bird|fish|pet/, 'Animals/Wildlife'],
+        [/building|architecture|landmark|cityscape/, 'Buildings/Landmarks'],
+        [/business|finance|money|corporate|office/, 'Business/Finance'],
+        [/education|school|learning/, 'Education'],
+        [/food|drink|beverage|cooking/, 'Food and drink'],
+        [/health|medical|healthcare/, isVideo ? 'Health care' : 'Healthcare/Medical'],
+        [/holiday|christmas|celebration|festival/, 'Holidays'],
+        [/industrial|industry|factory/, 'Industrial'],
+        [/nature|landscape|forest|environment|weather/, 'Nature'],
+        [/people|person|portrait|lifestyle/, 'People'],
+        [/religion|religious|culture/, 'Religion'],
+        [/science|space|astronomy/, 'Science'],
+        [/sign|symbol|icon/, 'Signs/Symbols'],
+        [/sport|recreation|fitness/, 'Sports/Recreation'],
+        [/technolog|computer|digital|software/, 'Technology'],
+        [/transport|vehicle|travel|traffic/, 'Transportation'],
+        [/object/, 'Objects'],
+        [/^arts?$|illustration|drawing|painting/, isVideo ? 'Art' : 'Arts'],
+        [/beauty|fashion/, isVideo ? 'People' : 'Beauty/Fashion'],
+        [/interior/, isVideo ? 'Buildings/Landmarks' : 'Interiors'],
+        [/park|outdoor/, isVideo ? 'Nature' : 'Parks/Outdoor'],
+        [/vintage|retro/, isVideo ? 'Backgrounds/Textures' : 'Vintage'],
+        [/miscellaneous|other/, isVideo ? 'Backgrounds/Textures' : 'Miscellaneous'],
+        [/celebrit/, isVideo ? 'People' : 'Celebrities']
+      ];
+      const out = [];
+      for (const raw of String(catName || '').split(',')) {
+        const t = raw.trim(); if (!t) continue;
+        const exact = list.find(c => c.toLowerCase() === t.toLowerCase());
+        let mapped = exact;
+        if (!mapped) {
+          const low = t.toLowerCase();
+          for (const [re, target] of syn) { if (re.test(low)) { mapped = target; break; } }
+        }
+        if (mapped && list.includes(mapped) && !out.includes(mapped)) out.push(mapped);
+        if (out.length >= 2) break;
+      }
+      return out.length ? out.join(',') : 'Backgrounds/Textures';
+    }
+
     function buildCSVString(useRenamedNames) {
       const done = STATE.files.filter(f => f.status === 'done');
       const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
@@ -1830,11 +1883,12 @@ Custom rules: ${customInst || 'None'}.${techFacts}`;
           rows.push([esc(csvFilename(item, idx)), esc(item.title.slice(0, 200)), esc(item.keywords.slice(0, 49).join(', ')), catId, ''].join(','));
         });
       } else if (STATE.platform === 'Shutterstock') {
-        rows.push('Filename,Description,Keywords,Categories,Editorial,Mature content,illustration');
+        rows.push('Filename,Description,Keywords,Categories,Editorial,Mature Content,Illustration');
         done.forEach(item => {
           const idx = STATE.files.indexOf(item);
-          const isIllus = /vector|illustration|3d|abstract|graphic/i.test(item.category + ' ' + item.origName) ? 'yes' : 'no';
-          rows.push([esc(csvFilename(item, idx)), esc(item.description.slice(0, 200)), esc(item.keywords.slice(0, 50).join(',')), esc(item.category), 'no', 'no', isIllus].join(','));
+          const isVideo = (item.file && item.file.type && item.file.type.startsWith('video/')) || /\.(mp4|mov|webm|mkv|avi)$/i.test(item.origName);
+          const isIllus = /vector|illustration|3d|abstract|graphic/i.test(item.category + ' ' + item.origName) ? 'Yes' : 'No';
+          rows.push([esc(csvFilename(item, idx)), esc(item.description.slice(0, 200)), esc(item.keywords.slice(0, 50).join(',')), esc(mapShutterstockCategories(item.category, isVideo)), 'No', 'No', isIllus].join(','));
         });
       } else if (STATE.platform === 'Freepik') {
         rows.push('File name,Title,Keywords,Prompt,Model');
