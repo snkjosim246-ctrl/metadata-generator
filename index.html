@@ -200,6 +200,12 @@
     #progressBarBox{background:#ffffff!important;}
     #progressFill{background:#20242c!important;}
     [id$="Modal"] [class*="bg-[#16161b]"],[id$="Modal"] [class*="bg-[#121217]"]{background-color:#ffffff!important;}
+    /* Pagination sits centred in the middle, clearly separated from the
+       floating History pill at bottom-right (Jasim, 2026-12-11). */
+    #paginationBar:not(.hidden){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 0 72px;text-align:center;}
+    #paginationBar .pag-controls{display:flex;align-items:center;justify-content:center;gap:10px;}
+    #paginationBar .pag-next{background:#067647!important;color:#ffffff!important;border:1px solid #067647!important;border-radius:10px;padding:8px 22px;font-size:12px;font-weight:800;box-shadow:0 6px 16px rgba(6,118,71,.28);}
+    #paginationBar .pag-prev{background:#ffffff!important;color:#20242c!important;border:1px solid #ccd4df!important;border-radius:10px;padding:8px 16px;font-size:12px;font-weight:700;}
   </style>
 <body class="flex flex-col min-h-screen select-none">
 
@@ -543,12 +549,12 @@
           <div id="cardsContainer" class="space-y-3"></div>
 
           <!-- Pagination Footer -->
-          <div id="paginationBar" class="hidden py-3 flex items-center justify-between text-[11px] text-zinc-400">
+          <div id="paginationBar" class="hidden text-[11px] text-zinc-400">
             <span id="pageInfoText">Showing 1-50 of 0</span>
-            <div class="flex items-center gap-2">
-              <button onclick="changePage(-1)" class="px-3 py-1 rounded bg-[#16161c] border border-[#262632] hover:text-white">← Prev</button>
-              <span id="pageNumBadge" class="mono font-bold text-white">Page 1</span>
-              <button onclick="changePage(1)" class="px-3 py-1 rounded bg-[#16161c] border border-[#262632] hover:text-white">Next →</button>
+            <div class="pag-controls">
+              <button onclick="changePage(-1)" class="pag-prev">← Prev</button>
+              <span id="pageNumBadge" class="mono font-bold">Page 1</span>
+              <button onclick="changePage(1)" class="pag-next">Next →</button>
             </div>
           </div>
         </div>
