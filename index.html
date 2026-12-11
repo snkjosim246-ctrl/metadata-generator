@@ -1004,115 +1004,235 @@
     }
 
     async function handleFilesSelected(fileList) {
-      const incoming = Array.from(fileList);
+      const incoming = Array.from(fileList || []);
+      // Reset the input so selecting the same files again still fires change.
+      const input = document.getElementById('fileInput');
+      if (input) input.value = '';
       if (!incoming.length) return;
       const room = 500 - STATE.files.length;
-      const slice = incoming.slice(0, room);
+      const slice = incoming.slice(0, Math.max(0, room));
+      if (!slice.length) { showToast('Maximum 500 files allowed per batch.'); return; }
       if (incoming.length > room) showToast('Maximum 500 files allowed per batch.');
 
-      for (const file of slice) {
-        const id = 'f_' + Math.random().toString(36).slice(2, 10);
-        const thumb = await createLightThumb(file);
-        STATE.files.push({
-          id,
-          file,
-          origName: file.name,
-          thumb,
-          status: 'pending',
-          title: '',
-          description: '',
-          keywords: [],
-          prompt: '',
-          qualityScore: null,
-          rejectionRisk: '',
-          category: '',
-          errorMsg: '',
-          modelUsed: '',
-          usedFallback: false
-        });
-      }
+      // Queue every file IMMEDIATELY and show the workspace first.
+      // Thumbnails load afterwards in the background, so a big batch
+      // (100+ files) appears at once instead of showing nothing while
+      // each preview is decoded one by one.
+      const added = slice.map(file => ({
+        id: 'f_' + Math.random().toString(36).slice(2, 10),
+        file,
+        origName: file.name,
+        thumb: '',
+        status: 'pending',
+        title: '',
+        description: '',
+        keywords: [],
+        prompt: '',
+        qualityScore: null,
+        rejectionRisk: '',
+        category: '',
+        errorMsg: '',
+        modelUsed: '',
+        usedFallback: false
+      }));
+      STATE.files.push(...added);
 
       document.getElementById('emptyDropzoneWrapper').classList.add('hidden');
       document.getElementById('batchWorkspace').classList.remove('hidden');
       updateCounters();
       renderCards();
+      const totalMB = added.reduce((s, f) => s + (f.file.size || 0), 0) / 1048576;
+      const sizeText = totalMB >= 1024 ? `${(totalMB / 1024).toFixed(1)} GB` : `${totalMB.toFixed(0)} MB`;
+      showToast(`${added.length} file${added.length === 1 ? '' : 's'} added (${sizeText}) — loading previews…`);
+      loadThumbsInBackground(added);
+    }
+
+    // Load preview thumbnails a few at a time without blocking the UI.
+    // One bad/slow file can never stall the rest of the batch.
+    async function loadThumbsInBackground(items) {
+      let next = 0, done = 0;
+      const total = items.length;
+      // Video previews decode ONE at a time: several large videos decoding
+      // together can exhaust a phone browser's memory and kill the tab.
+      let videoLane = Promise.resolve();
+      function thumbFor(item) {
+        if (item.file.type.startsWith('video/')) {
+          const run = videoLane.then(() => createLightThumb(item.file));
+          videoLane = run.catch(() => '');
+          return run;
+        }
+        return createLightThumb(item.file);
+      }
+      async function worker() {
+        while (next < total) {
+          const item = items[next++];
+          try {
+            item.thumb = await thumbFor(item);
+          } catch (e) {
+            item.thumb = '';
+          }
+          done++;
+          if (item.thumb) {
+            const box = document.getElementById('thumb-' + item.id);
+            if (box) box.innerHTML = `<img src="${item.thumb}" class="w-full h-full object-cover">`;
+          }
+          if (total > 10 && done % 25 === 0 && done < total) {
+            showToast(`Loading previews… ${done} / ${total}`);
+          }
+        }
+      }
+      await Promise.all([worker(), worker(), worker()]);
+      if (total > 1) showToast(`Previews ready — ${total} files queued.`);
     }
 
     function createLightThumb(file) {
       return new Promise(resolve => {
+        let settled = false;
+        const finish = value => { if (!settled) { settled = true; resolve(value); } };
+        // Hard timeout: a file that never calls back must not hang the batch.
+        setTimeout(() => finish(''), file.type.startsWith('video/') ? 25000 : 8000);
         if (file.type.startsWith('image/')) {
-          const reader = new FileReader();
-          reader.onload = e => {
-            const img = new Image();
-            img.onload = () => {
+          // Object URL instead of reading the whole file as base64 —
+          // far less memory on a phone with 100 large photos.
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
               const canvas = document.createElement('canvas');
               const scale = Math.min(1, 220 / Math.max(img.width, img.height));
               canvas.width = Math.max(1, Math.round(img.width * scale));
               canvas.height = Math.max(1, Math.round(img.height * scale));
               canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/jpeg', 0.72));
-            };
-            img.onerror = () => resolve('');
-            img.src = e.target.result;
+              finish(canvas.toDataURL('image/jpeg', 0.72));
+            } catch (e) { finish(''); }
+            URL.revokeObjectURL(url);
           };
-          reader.readAsDataURL(file);
+          img.onerror = () => { URL.revokeObjectURL(url); finish(''); };
+          img.src = url;
         } else if (file.type.startsWith('video/')) {
           const url = URL.createObjectURL(file);
           const video = document.createElement('video');
           video.src = url;
           video.muted = true;
-          video.onloadedmetadata = () => { video.currentTime = Math.min(1, video.duration / 2); };
+          video.playsInline = true;
+          video.preload = 'metadata';
+          video.onloadedmetadata = () => { try { video.currentTime = Math.min(1, video.duration / 2); } catch (e) { URL.revokeObjectURL(url); finish(''); } };
           video.onseeked = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = 220;
-            canvas.height = Math.max(120, Math.round(220 * (video.videoHeight / (video.videoWidth || 16))));
-            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = 220;
+              canvas.height = Math.max(120, Math.round(220 * (video.videoHeight / (video.videoWidth || 16))));
+              canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+              finish(canvas.toDataURL('image/jpeg', 0.7));
+            } catch (e) { finish(''); }
             URL.revokeObjectURL(url);
-            resolve(canvas.toDataURL('image/jpeg', 0.7));
           };
-          video.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
+          video.onerror = () => { URL.revokeObjectURL(url); finish(''); };
         } else {
-          resolve('');
+          finish('');
         }
       });
     }
 
     function extractPayloadBase64(file) {
       return new Promise(resolve => {
+        let settled = false;
+        const finish = value => { if (!settled) { settled = true; resolve(value); } };
+        // Hard timeout: one unreadable file fails alone (null → its own
+        // error state) instead of stalling the whole batch in silence.
+        setTimeout(() => finish(null), file.type.startsWith('video/') ? 30000 : 15000);
         if (file.type.startsWith('image/')) {
-          const reader = new FileReader();
-          reader.onload = e => {
-            const img = new Image();
-            img.onload = () => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
               const canvas = document.createElement('canvas');
               const scale = Math.min(1, 512 / Math.max(img.width, img.height));
               canvas.width = Math.max(1, Math.round(img.width * scale));
               canvas.height = Math.max(1, Math.round(img.height * scale));
               canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/jpeg', 0.76).split(',')[1]);
-            };
-            img.onerror = () => resolve(null);
-            img.src = e.target.result;
+              finish(canvas.toDataURL('image/jpeg', 0.76).split(',')[1]);
+            } catch (e) { finish(null); }
+            URL.revokeObjectURL(url);
           };
-          reader.readAsDataURL(file);
+          img.onerror = () => { URL.revokeObjectURL(url); finish(null); };
+          img.src = url;
         } else if (file.type.startsWith('video/')) {
           const url = URL.createObjectURL(file);
           const video = document.createElement('video');
           video.src = url;
           video.muted = true;
-          video.onloadedmetadata = () => { video.currentTime = Math.min(1.5, video.duration * 0.45); };
+          video.playsInline = true;
+          video.preload = 'metadata';
+          video.onloadedmetadata = () => { try { video.currentTime = Math.min(1.5, video.duration * 0.45); } catch (e) { URL.revokeObjectURL(url); finish(null); } };
           video.onseeked = () => {
-            const canvas = document.createElement('canvas');
-            canvas.width = 480;
-            canvas.height = Math.max(270, Math.round(480 * (video.videoHeight / (video.videoWidth || 16))));
-            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = 480;
+              canvas.height = Math.max(270, Math.round(480 * (video.videoHeight / (video.videoWidth || 16))));
+              canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+              finish(canvas.toDataURL('image/jpeg', 0.75).split(',')[1]);
+            } catch (e) { finish(null); }
             URL.revokeObjectURL(url);
-            resolve(canvas.toDataURL('image/jpeg', 0.75).split(',')[1]);
           };
-          video.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+          video.onerror = () => { URL.revokeObjectURL(url); finish(null); };
         } else {
-          resolve(null);
+          finish(null);
         }
+      });
+    }
+
+
+    // Extract several frames spread across a video so the metadata is based
+    // on the whole clip, not one moment. Frames are small JPEGs; the video
+    // file itself is never read into memory. Returns
+    // { frames: [base64...], duration, width, height } or null.
+    function extractVideoFrames(file) {
+      return new Promise(resolve => {
+        let settled = false;
+        const finish = v => { if (!settled) { settled = true; resolve(v); } };
+        const url = URL.createObjectURL(file);
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        const cleanup = () => URL.revokeObjectURL(url);
+        setTimeout(() => { cleanup(); finish(null); }, 45000);
+        video.onerror = () => { cleanup(); finish(null); };
+        video.onloadedmetadata = async () => {
+          const duration = isFinite(video.duration) ? video.duration : 0;
+          const width = video.videoWidth || 0;
+          const height = video.videoHeight || 0;
+          if (!duration || !width) { cleanup(); finish(null); return; }
+          const fractions = [0.08, 0.3, 0.5, 0.7, 0.92];
+          const frames = [];
+          for (const f of fractions) {
+            const frame = await seekAndCapture(video, Math.min(duration - 0.05, Math.max(0.05, duration * f)));
+            if (frame) frames.push(frame);
+          }
+          cleanup();
+          finish(frames.length ? { frames, duration, width, height } : null);
+        };
+        video.src = url;
+      });
+    }
+
+    function seekAndCapture(video, time) {
+      return new Promise(resolve => {
+        let settled = false;
+        const finish = v => { if (!settled) { settled = true; resolve(v); } };
+        setTimeout(() => finish(null), 6000);
+        video.onseeked = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, 480 / Math.max(video.videoWidth, video.videoHeight));
+            canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+            canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            finish(canvas.toDataURL('image/jpeg', 0.75).split(',')[1]);
+          } catch (e) { finish(null); }
+        };
+        try { video.currentTime = time; } catch (e) { finish(null); }
       });
     }
 
@@ -1363,7 +1483,21 @@
       renderCards();
 
       const apiKey = getNextApiKey();
-      const base64Data = await extractPayloadBase64(item.file);
+      // Videos: analyse frames from across the whole clip (start, quarter,
+      // middle, three-quarter, end) plus its technical facts, in ONE
+      // Gemini call. Images: the full image as before.
+      let base64Data = null;
+      let videoFrames = null;
+      let techFacts = '';
+      if (item.file.type.startsWith('video/')) {
+        const vf = await extractVideoFrames(item.file);
+        if (vf) {
+          videoFrames = vf.frames;
+          const orientation = vf.height > vf.width ? 'vertical' : vf.width > vf.height ? 'horizontal' : 'square';
+          techFacts = ` This is a VIDEO: duration ${vf.duration.toFixed(1)} seconds, ${vf.width}x${vf.height} (${orientation}). The ${vf.frames.length} attached images are frames from across the clip in time order — analyse all of them together (subject, motion, how the scene changes) before writing the metadata. Mention motion/looping in the description only if the frames support it.`;
+        }
+      }
+      if (!videoFrames) base64Data = await extractPayloadBase64(item.file);
       const targetTags = parseInt(document.getElementById('tagsCount').value, 10);
       const targetTitle = parseInt(document.getElementById('titleLen').value, 10);
       const targetDesc = parseInt(document.getElementById('descLen').value, 10);
@@ -1380,10 +1514,14 @@ Output strict JSON:
 - "qualityScore": Integer 1-10 stock technical quality.
 - "rejectionRisk": "Low", "Medium", or "High".
 - "category": Best ${STATE.platform} category.
-Custom rules: ${customInst || 'None'}.`;
+Custom rules: ${customInst || 'None'}.${techFacts}`;
 
       const parts = [{ text: sysPrompt }];
-      if (base64Data) {
+      if (videoFrames) {
+        for (const frame of videoFrames) {
+          parts.push({ inline_data: { mime_type: 'image/jpeg', data: frame } });
+        }
+      } else if (base64Data) {
         parts.push({ inline_data: { mime_type: 'image/jpeg', data: base64Data } });
       }
 
@@ -1550,7 +1688,7 @@ Custom rules: ${customInst || 'None'}.`;
         return `
         <div class="p-4 rounded-xl bg-[#121217] border border-[#22222c] flex gap-4">
           <div class="w-40 shrink-0 space-y-2">
-            <div class="w-40 h-28 rounded-lg bg-[#0a0a0d] border border-[#222229] overflow-hidden flex items-center justify-center">
+            <div id="thumb-${item.id}" class="w-40 h-28 rounded-lg bg-[#0a0a0d] border border-[#222229] overflow-hidden flex items-center justify-center">
               ${item.thumb ? `<img src="${item.thumb}" class="w-full h-full object-cover">` : `<span class="text-[10px] text-zinc-500 mono">${item.origName.split('.').pop().toUpperCase()}</span>`}
             </div>
             <div class="text-[10px] text-zinc-400 truncate mono" title="${outName}">→ ${outName}</div>
